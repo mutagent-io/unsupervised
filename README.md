@@ -268,6 +268,38 @@ isn't set up and offers to onboard it, instead of taking the task over.
   installer before it runs.
 - **No keys in chat.** You sign in inside Architech with `/login`.
 
+## What it runs, downloads and sends
+
+The skill is Markdown instructions plus one bash script,
+`<skill-dir>/scripts/run-headless.sh`. It has no hooks, no MCP servers and no telemetry,
+and it sends nothing anywhere by itself. Everything below happens through
+your agent's shell, and your agent asks you first.
+
+- **Downloads the Architech installer** from
+  `https://api.mutagent.io/architech/install.sh` with `curl`, saves it to a
+  file and shows it to you. You run it in your own terminal. It asks for your
+  email, which Mutagent's download service must accept (Early Access), checks
+  the download's SHA-256 checksum and installs Architech.
+- **Starts Architech** in your repository, headless through
+  `<skill-dir>/scripts/run-headless.sh` (which writes `out.txt`, `err.txt`, `rc.txt`,
+  `verdict.txt` and `pgid.txt` to a run folder) or in a tmux session on its own
+  private server (`tmux -L unsupervised -f /dev/null`), never your own tmux.
+- **Architech then works with your repository and your accounts**: the model
+  provider you sign in to with `/login`, and GitHub through your `gh` sign-in
+  for issues, boards and pull requests. Onboarding writes
+  `.architech/factory/factory.yaml` and a short pointer block in `CLAUDE.md`,
+  after you approve.
+- **Mutagent Cloud only after your yes.** `architech factory push` sends
+  `factory.yaml` to Mutagent Cloud. Cloud runs then work in Mutagent's
+  sandboxes, reach GitHub through the Mutagent GitHub App and use your
+  workspace's model provider. Local credentials are not copied.
+
+## Privacy and support
+
+- Privacy policy: https://mutagent.io/privacy/
+- Questions, bugs and security concerns:
+  [GitHub issues](https://github.com/mutagent-io/unsupervised/issues)
+
 ## For agents
 
 **Delegate, never implement.** In a repository set up with Architech, a
