@@ -9,7 +9,8 @@ https://docs.mutagent.io/factory/cloud,
 https://docs.mutagent.io/factory/reference/factory-yaml,
 https://docs.mutagent.io/factory/reference/statuses,
 https://docs.mutagent.io/factory/reference/cli, and `architech factory --help`.
-Commands can change between releases: the live `--help` and the docs win.
+Commands can change between releases: the installed `--help` wins; tell the
+user when it differs from this page.
 
 You operate the factory for the user, in this order: set it up locally, run
 work locally, ask about the cloud, and only after a yes move it there and run

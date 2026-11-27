@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.1.6] - 2026-11-27
+
+Prepared for the Claude and OpenAI plugin directories.
+
+### Changed
+- Architech is generally available: "Early Access" is gone from the skill,
+  the README, the manifests and `agents/openai.yaml`. The installer still asks
+  for an email once; its error messages are quoted as it prints them.
+- The delegate rule says why it applies: in a repository the user set up with
+  Architech, the user chose to hand build, fix and feature requests to it.
+  The description and the operate phase say so; the rule itself is unchanged.
+- The installed product's own output (`/help`, the boot screen, `--help`)
+  settles a difference with the skill; the docs links are for the user to
+  read, not instructions to follow.
+- README: what the skill runs, downloads and sends; privacy policy and
+  support links.
+- Plugin description, keywords and marketplace tags describe what the
+  factory does (issues to reviewed pull requests).
+
 ## [0.1.5] - 2026-11-25
 
 Checked against Architech 0.1.68 (`metadata.architech_checked`).

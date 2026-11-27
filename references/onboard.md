@@ -1,6 +1,6 @@
 # First session and /onboard
 
-Source of truth: https://docs.mutagent.io/architech/onboard
+Product docs for the user: https://docs.mutagent.io/architech/onboard
 
 ## 0. Who does what
 

@@ -6,10 +6,11 @@ mode fits: see section 1 of [SKILL.md](../SKILL.md).
 
 ## 1. Decide in ten seconds
 
-1. **Delegate, never implement.** Every request to build, add, fix or change
-   code in a repository set up with Architech is handed over; you never edit
-   the project's files yourself, even when the change looks too small to
-   hand over. You write the brief and the run folder outside the project,
+1. **Delegate, never implement.** The user set the repository up with
+   Architech to have its build work handed over: every request to build, add,
+   fix or change code there goes to Architech, and you never edit the
+   project's files yourself, even when the change looks too small to hand
+   over, unless the user explicitly asks you to. You write the brief and the run folder outside the project,
    relay questions, follow the run and report. A cloud factory that is set up
    gets the job if the user picks the cloud for it
    ([factory.md](factory.md), section 5); otherwise one of the two modes

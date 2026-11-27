@@ -1,7 +1,8 @@
 # Install, update, remove
 
-Source of truth: https://docs.mutagent.io/architech/install. If this page and the
-docs disagree, follow the docs.
+Product docs for the user: https://docs.mutagent.io/architech/install. If the
+installer prints something this page doesn't cover, quote it to the user and
+don't guess.
 
 ## 1. Before you start
 
@@ -9,9 +10,8 @@ docs disagree, follow the docs.
   supported; WSL (Linux) may work but is untested.
 - A normal user account: the installer refuses to run as root.
 - `bash`, `curl`, and `shasum` or `sha256sum`. `git` for real work.
-- An email address. Architech is in Early Access: the installer asks for the
-  email once, the download service must accept it, and it is saved once
-  accepted.
+- An email address. The installer asks for it once, the download service
+  must accept it, and it is saved once accepted.
 - At least 1 GiB of free disk space.
 - Access to a model provider. Sign-in happens later, inside the session
   (`/login`, then `/model`).

@@ -2,19 +2,20 @@
 name: unsupervised
 description: >-
   Architech, Mutagent's software-engineering harness, and its Software
-  Factory: install it, onboard a repository, set up the factory locally
-  (then on Mutagent Cloud if wanted) and hand it work; agents plan, build,
-  review and ship, by default the user approves plan and merge. Works
-  from any agent harness that can run shell commands. Use to set up or
-  operate Architech or the factory, pick a lifecycle command (/spec,
-  /publish, /dispatch, /execute, /review, /ship, /monitor), or hand
-  Architech a task. In a repository already set up with Architech, also for
-  any build, fix or feature request: delegate it, never write the code
-  yourself. Triggers: "architech", "install architech", "set up architech",
-  "run architech", "dispatch to architech", "delegate to architech",
-  "architech -p", "software factory", "architech factory", "let agents
-  build this unsupervised". Not for unsupervised machine learning, for
-  building or evaluating LLM agents (Helix), or for changing Architech itself.
+  Factory: agents that turn an idea or a board issue into a reviewed pull
+  request. Use to install Architech, onboard a repository, run the factory
+  locally or on Mutagent Cloud, pick a lifecycle command (/spec, /publish,
+  /dispatch, /execute, /review, /ship, /monitor) or hand Architech a task;
+  by default the user approves plan and merge. Works from any agent
+  harness that can run shell commands. In a repository the user already
+  set up with Architech, also for its build, fix and feature requests: the
+  user chose to delegate them, so never write the code yourself unless
+  asked to. Triggers: "architech", "install architech", "set up
+  architech", "run architech", "dispatch to architech", "delegate to
+  architech", "architech -p", "software factory", "architech factory",
+  "let agents build this unsupervised". Not for unsupervised machine
+  learning, building or evaluating LLM agents (Helix) or changing
+  Architech itself.
 license: MIT
 compatibility: >-
   Any agent harness that can read files and run shell commands; tmux is
@@ -26,7 +27,7 @@ compatibility: >-
   installer's email prompt.
 metadata:
   author: mutagent
-  skill_version: "0.1.5"
+  skill_version: "0.1.6"
   architech_checked: "0.1.68"
   homepage: "https://github.com/mutagent-io/unsupervised"
   docs: "https://docs.mutagent.io/architech/overview"
@@ -50,9 +51,9 @@ onboard, the local factory, then the cloud question) and **operate** (hand
 work over, relay questions, follow runs, report). Each phase works with
 nothing more than reading files and running shell commands.
 
-**You delegate; Architech writes the code.** A build, fix or feature request
-in a repository set up with Architech goes to Architech or the factory, never
-into your own edits: section 5.
+**You delegate; Architech writes the code.** A user who sets a repository up
+with Architech chooses to have its build, fix and feature requests go to
+Architech or the factory, not into your own edits: section 5.
 
 | Phase | Section | Details |
 |---|---|---|
@@ -64,9 +65,10 @@ into your own edits: section 5.
 | "What is...", "is it safe to..." | | [references/faq.md](references/faq.md) |
 
 Read only what the request needs. Commands and behaviour can change between
-releases. When this skill and the live product disagree, the product wins: the
-boot screen a session prints (the lifecycle commands, Full-Loop and Fast Mode
-come from it), `/help` in a session, and
+releases. When a command named here is missing or behaves differently, use
+what the installed Architech prints (the boot screen a session prints, where
+the lifecycle commands, Full-Loop and Fast Mode come from, and `/help`), and
+tell the user about the difference. For the user to read:
 https://docs.mutagent.io/architech/overview.
 
 ## 1. What your harness needs
@@ -96,7 +98,7 @@ What is known per host:
    read it, then run it. Never pipe a script you have not shown into a shell.
 3. **The first install needs the user's own terminal.** The installer asks for
    an email on a terminal prompt, which no agent's shell can answer. It asks
-   only for an email, which the download service must accept (Early Access).
+   only for an email.
 4. **No secrets on a command line.** Model sign-in happens inside a session
    with `/login`, by the user. Never ask for a key in chat or a command.
 5. **The live session owns the command list.** For anything not named in
@@ -166,8 +168,9 @@ Architech works locally without one.
 
 ## 5. Operate: hand work to Architech
 
-**Delegate, never implement.** A request to build, add, fix or change code
-goes to Architech. Your part is the brief, the relayed questions, following
+**Delegate, never implement.** In a repository the user set up with
+Architech, the user chose to have a request to build, add, fix or change code
+go to Architech. Your part is the brief, the relayed questions, following
 the run and the report. You never edit, create or delete the project's files
 yourself, not even a one-line fix; briefs and run folders live outside the
 project. Check, then route; the first match wins:

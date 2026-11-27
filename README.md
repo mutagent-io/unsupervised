@@ -86,12 +86,12 @@ request) is waiting in the morning.
 
 ## Quick start
 
-Tested on 2026-11-25 with `unsupervised` v0.1.5, from its release branch in
+Tested on 2026-11-27 with `unsupervised` v0.1.6, from its release branch in
 a local clone before the release, each method in an empty home folder, on
-macOS (Apple Silicon) with Claude Code 2.1.312, skills CLI 1.9.0 and git
-2.50.1: the plugin installed as version 0.1.5, and both clones and
+macOS (Apple Silicon) with Claude Code 2.1.332, skills CLI 1.9.1 and git
+2.54.0: the plugin installed as version 0.1.6, and both clones and
 `npx skills add` put the skill where this section says. The pinned clone and
-the tarball below exist once v0.1.5 is released. The skill names in each app
+the tarball below exist once v0.1.6 is released. The skill names in each app
 (and Codex CLI 0.159.0) were last checked at its prompt with v0.1.2.
 Installing the skill on Linux or Windows (WSL) is not tested yet.
 
@@ -117,7 +117,7 @@ Or from your shell, with the same result:
 ```bash
 claude plugin marketplace add mutagent-io/unsupervised
 claude plugin install unsupervised@unsupervised
-claude plugin list   # unsupervised@unsupervised, Version: 0.1.5, enabled
+claude plugin list   # unsupervised@unsupervised, Version: 0.1.6, enabled
 ```
 
 The marketplace is this repository. The plugin installs from this
@@ -161,7 +161,7 @@ or anywhere it can read, and see [For agents](#for-agents).
 are on a detached HEAD; both are expected for a tag):
 
 ```bash
-git clone --branch v0.1.5 --depth 1 https://github.com/mutagent-io/unsupervised ~/.claude/skills/unsupervised
+git clone --branch v0.1.6 --depth 1 https://github.com/mutagent-io/unsupervised ~/.claude/skills/unsupervised
 ```
 
 Every [release](https://github.com/mutagent-io/unsupervised/releases) also
@@ -170,7 +170,7 @@ folder:
 
 ```bash
 mkdir -p ~/.claude/skills
-curl -fsSL https://github.com/mutagent-io/unsupervised/releases/download/v0.1.5/unsupervised-v0.1.5.tar.gz | tar -xz -C ~/.claude/skills
+curl -fsSL https://github.com/mutagent-io/unsupervised/releases/download/v0.1.6/unsupervised-v0.1.6.tar.gz | tar -xz -C ~/.claude/skills
 ```
 
 Use the folder you installed into (`~/.claude/skills/unsupervised` below):
@@ -278,7 +278,7 @@ your agent's shell, and your agent asks you first.
 - **Downloads the Architech installer** from
   `https://api.mutagent.io/architech/install.sh` with `curl`, saves it to a
   file and shows it to you. You run it in your own terminal. It asks for your
-  email, which Mutagent's download service must accept (Early Access), checks
+  email, which Mutagent's download service must accept, checks
   the download's SHA-256 checksum and installs Architech.
 - **Starts Architech** in your repository, headless through
   `<skill-dir>/scripts/run-headless.sh` (which writes `out.txt`, `err.txt`, `rc.txt`,
@@ -302,8 +302,9 @@ your agent's shell, and your agent asks you first.
 
 ## For agents
 
-**Delegate, never implement.** In a repository set up with Architech, a
-request to build, add, fix or change code goes to Architech or its factory:
+**Delegate, never implement.** In a repository the user set up with
+Architech, the user chose to have a request to build, add, fix or change code
+go to Architech or its factory:
 you write the brief, relay questions, follow the run and report, and you never
 edit the project's code yourself unless the user explicitly asks you to. Set
 the factory up locally first, and move it to Mutagent Cloud only after the
