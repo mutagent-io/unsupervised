@@ -108,7 +108,7 @@ update available: <new> (tag architech-v<new>) — installed: <current> (channel
 | `architech: a terminal is required: rerun interactively ...` | The installer ran from an agent's shell | The user runs `bash architech-install.sh` in their own terminal |
 | `architech: Email must look like name@example.com; try again` | It does not look like an email | Retype it in that form; after 3 bad tries it exits: rerun `bash architech-install.sh` |
 | `architech: Email not accepted; try again` | The download service did not take that address | Check the spelling and type it again |
-| `architech: Email not accepted (waitlist). Rerun the installer to enter it again (or rerun with --reset; ...)` | The address was refused on every try, or a saved one is refused now (a refused saved address is removed) | Check the spelling and rerun `bash architech-install.sh`; to use a different address, `bash architech-install.sh --reset` |
+| `architech: Email not accepted ...` (any other variant, the installer exits) | The address was refused on the last try, or a saved one is refused now (a refused saved address is removed) | Check the spelling and rerun `bash architech-install.sh`; to use a different address, `bash architech-install.sh --reset` |
 | `architech: checksum ... mismatch` (any variant) | A broken or tampered download | Download again. Never bypass the check |
 | `architech: unsupported platform` or `unsupported architecture` | Windows, or an unusual CPU | macOS or Linux on arm64/x64 |
 | `architech: installing as root is unsupported` | Ran as root (common in containers) | Create and use a normal user account, then rerun |

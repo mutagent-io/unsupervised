@@ -346,7 +346,7 @@ a gate or answer its question yourself, never merge. Details:
 | `architech: command not found` after install | Use the full path the installer printed, or add its directory to `PATH` |
 | Installer says a terminal is required | The user runs it in their own terminal, not through your harness |
 | `Email must look like name@example.com` | Retype it in that form |
-| `Email not accepted (waitlist)` | The download service did not take that address: check the spelling and rerun; `--reset` enters a different one |
+| `Email not accepted` | The download service did not take that address: check the spelling and rerun; `--reset` enters a different one |
 | No model answers in the session | `/login`, then `/model`; `architech doctor --strict` shows what it found |
 | A headless run never returns | Use `<skill-dir>/scripts/run-headless.sh`; by hand, close stdin (`</dev/null`) and cap the time |
 | A headless run ends with `NO_VERDICT` or `BLOCKED` | It could not ask you: read `out.txt`, add the missing answer to the brief, run again |
