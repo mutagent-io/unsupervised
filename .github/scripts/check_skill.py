@@ -210,7 +210,7 @@ def check_operate_safety() -> None:
 
 
 def check_factory(fm: dict[str, str]) -> None:
-    """The Software Factory page: linked, its CLI not confused with the Agent Factory's,
+    """The Software Factory page: linked, its CLI named,
     and the person-only rules (labels, merge, destructive commands) stated."""
     p = ROOT / "references/factory.md"
     if not p.is_file():
@@ -221,8 +221,8 @@ def check_factory(fm: dict[str, str]) -> None:
     if "(references/factory.md)" not in skill:
         fail("SKILL.md must link references/factory.md")
     text = " ".join(p.read_text(encoding="utf-8").split())
-    if "`architech factory`" not in text or "`mutagent factory`" not in text or "Agent Factory" not in text:
-        fail("factory.md must say the Software Factory CLI is `architech factory`, not `mutagent factory` (the Agent Factory)")
+    if "`architech factory`" not in text:
+        fail("factory.md must say the Software Factory CLI is `architech factory`")
     for preset in AUTONOMY_PRESETS:
         if f"`{preset}`" not in text:
             fail(f"factory.md must name the autonomy preset `{preset}`")

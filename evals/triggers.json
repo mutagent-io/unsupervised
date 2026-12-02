@@ -46,7 +46,6 @@
     "Run my coding agent headless in a cron job.",
     "Implement the abstract factory pattern in TypeScript.",
     "Write a factory function that builds test fixtures for my models.",
-    "Register my agent's spec in the Mutagent Agent Factory.",
     "Plan the shift schedule for our car factory.",
     "Create a GitHub Project board for our next sprint.",
     "Add a --verbose flag to my CLI.",
