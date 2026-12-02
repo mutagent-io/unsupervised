@@ -30,9 +30,7 @@ One committed file, `factory.yaml`, describes the board, the repositories,
 the labels, the triggers and the approval policy. Onboarding writes it. Find it
 with `git ls-files '*factory.yaml'`. It never holds credentials.
 
-**Its CLI is `architech factory`, not `mutagent factory`.** `mutagent factory`
-belongs to the Mutagent CLI and manages the Agent Factory (agentspecs of agents
-and skills), a different product. Inside an Architech session, `/factory`
+**Its CLI is `architech factory`.** Inside an Architech session, `/factory`
 shows Factory state; it is not the shell CLI. `architech factory --help` and
 `architech factory catalog --json` list the commands of the installed release.
 

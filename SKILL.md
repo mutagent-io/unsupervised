@@ -14,8 +14,7 @@ description: >-
   "run architech", "dispatch to architech", "delegate to architech",
   "architech -p", "software factory", "architech factory", "let agents
   build this unsupervised". Not for unsupervised machine learning, for
-  building or evaluating LLM agents (Helix), for the Agent Factory
-  (mutagent factory), or for changing Architech itself.
+  building or evaluating LLM agents (Helix), or for changing Architech itself.
 license: MIT
 compatibility: >-
   Any agent harness that can read files and run shell commands; tmux is
@@ -332,7 +331,7 @@ the user's own session runs the board work (`/onboard` writes
 yes: Mutagent Cloud's sandboxes pick up issues on the board that a person
 labels, after the user signs in, connects GitHub, and runs
 `architech factory push` and `enable` (factory.md, section 4). Its shell CLI is
-`architech factory`, not `mutagent factory` (a different product). Approval,
+`architech factory`. Approval,
 pickup and hold labels are the user's to set: never add or remove one, never approve
 a gate or answer its question yourself, never merge. Details:
 [references/factory.md](references/factory.md).

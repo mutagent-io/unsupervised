@@ -233,8 +233,7 @@ The skill's description tells your agent to use it when you install, set up
 or run Architech or its Software Factory, pick a lifecycle command, or hand
 Architech a task, and, in a repository already set up with Architech, for any
 build, fix or feature request. It is not for unsupervised machine learning,
-building or evaluating LLM agents (Helix), the Agent Factory
-(`mutagent factory`) or changing Architech itself.
+building or evaluating LLM agents (Helix) or changing Architech itself.
 
 In a repository that isn't set up with Architech, when you didn't ask for
 Architech, it steps aside: your agent says in one line that the repository
