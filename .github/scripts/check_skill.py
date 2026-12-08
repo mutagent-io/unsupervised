@@ -31,7 +31,7 @@ PERSON_LABELS = ("factory:pickup", "factory:approved", "factory:changes", "merge
                  "merge:changes", "merge:hold", "merge:yolo")
 REQUIRED = [
     "SKILL.md", "AGENTS.md", "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md",
-    ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
+    ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ".codex-plugin/plugin.json",
     "agents/openai.yaml", "assets/brief-template.md", "assets/icon.png",
     "scripts/run-headless.sh", "evals/triggers.json",
 ] + [f"references/{r}" for r in REFERENCES]
@@ -409,6 +409,22 @@ def check_versions(fm: dict[str, str]) -> None:
     # "./", not ".": older Claude Code releases reject a bare "." here.
     if plugin.get("skills") != ["./"]:
         fail('plugin.json must declare "skills": ["./"] (the repo root is the skill)')
+    codex = ROOT / ".codex-plugin/plugin.json"
+    if codex.is_file():
+        manifest = json.loads(codex.read_text())
+        if manifest.get("version") != version:
+            fail(f".codex-plugin/plugin.json version does not match skill_version {version}")
+        # "./.", not "./": Codex ignores "./" as an empty path (codex-rs/core-plugins/src/
+        # manifest.rs warns) and falls back to <root>/skills, which this repo must not have.
+        # The OpenAI ZIP's "./skills/" is set by build-release.sh, never here.
+        if manifest.get("skills") != "./.":
+            fail('.codex-plugin/plugin.json must declare "skills": "./." (the repo root is the skill)')
+        # OpenAI's directory refuses a final submission over 30 chars here
+        # (developers.openai.com/plugins/deploy/submission-errors).
+        ui = manifest.get("interface") or {}
+        for key in ("displayName", "shortDescription"):
+            if len(ui.get(key) or "") > 30:
+                fail(f".codex-plugin/plugin.json interface.{key} is {len(ui[key])} chars (limit 30)")
     first = re.search(r"^## \[([^\]]+)\]", (ROOT / "CHANGELOG.md").read_text(), re.M)
     if not first or first.group(1) != version:
         fail(f"CHANGELOG.md top entry is not [{version}]")

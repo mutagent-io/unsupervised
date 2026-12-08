@@ -110,7 +110,8 @@ In Claude Code:
 
 `/plugin install` asks for a scope: "Install for you (user scope)" makes it
 available in every project. The skill is active right away. Run it as
-`/unsupervised:unsupervised`, or ask about Architech or the software factory.
+`/unsupervised` (the menu lists it as `/unsupervised:unsupervised`), or ask
+about Architech or the software factory.
 
 Or from your shell, with the same result:
 
@@ -144,8 +145,8 @@ For one repository only, run
 `git clone https://github.com/mutagent-io/unsupervised .claude/skills/unsupervised`
 at its root. Claude Code loads it once you trust that folder.
 
-**Codex**, for every project (type `$unsupervised`; Codex lists it as
-"Unsupervised (Architech)"):
+**Codex**, for every project (type `$unsupervised:unsupervised`, or pick
+"Unsupervised (Architech)" in `/skills` or the `$` picker):
 
 ```bash
 git clone https://github.com/mutagent-io/unsupervised ~/.agents/skills/unsupervised
@@ -172,6 +173,9 @@ folder:
 mkdir -p ~/.claude/skills
 curl -fsSL https://github.com/mutagent-io/unsupervised/releases/download/v0.1.6/unsupervised-v0.1.6.tar.gz | tar -xz -C ~/.claude/skills
 ```
+
+For Codex, unpack it into `~/.agents/skills` instead; it runs as
+`$unsupervised:unsupervised`.
 
 Use the folder you installed into (`~/.claude/skills/unsupervised` below):
 
@@ -201,14 +205,33 @@ For every project, for Claude Code and Codex, without questions:
 npx skills add mutagent-io/unsupervised -g -a claude-code codex -y
 ```
 
-That puts the skill in `~/.agents/skills/unsupervised`, where Codex reads it,
-and links `~/.claude/skills/unsupervised` to it, so Claude Code runs it as
+That puts the skill in `~/.agents/skills/unsupervised`, where Codex reads it
+and runs it as `$unsupervised:unsupervised`, and links
+`~/.claude/skills/unsupervised` to it, so Claude Code runs it as
 `/unsupervised`.
 
 | | Command |
 |---|---|
 | Update | `npx skills update -g -y` |
 | Remove | `npx skills remove unsupervised -g -y` |
+
+### 4. Codex plugin (and the ChatGPT desktop app)
+
+Codex can install the plugin from this repository's marketplace:
+
+```bash
+codex plugin marketplace add mutagent-io/unsupervised
+codex plugin add unsupervised@unsupervised
+```
+
+Codex names a plugin's skill `<plugin>:<skill>` and only that full name
+works after `$`, so this one runs as `$unsupervised:unsupervised`, like the
+clone, the tarball and `npx skills add` above. Once it is listed in OpenAI's
+plugin directory, it runs as `$unsupervised:mutagent` from there. Either way,
+`/skills` and the `$` picker list it as "Unsupervised (Architech)" and insert
+the full name for you. It needs a local machine, so once listed, ChatGPT
+installs it only in the desktop app: in a local thread, type `@` and pick the
+plugin.
 
 ### What you need
 

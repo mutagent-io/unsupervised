@@ -10,6 +10,14 @@ __pycache__/
 # Local Claude Code settings: never publish per-machine settings
 .claude/
 
+# Architech harness state (memory, worktrees, factory runtime): per machine, never published
+.architech/
+.memory/
+.pi/
+
+# Build output for the OpenAI plugin directory upload
+*.zip
+
 # Release tarballs and build output (made by the release workflow)
 *.tar.gz
 dist/

@@ -1,0 +1,41 @@
+{
+  "name": "unsupervised",
+  "version": "0.1.6",
+  "description": "Install Architech, Mutagent's software-engineering harness, onboard a repository, run its Software Factory locally or on Mutagent Cloud, and hand it work: agents turn an idea or a board issue into a plan, parallel builds, independent review, CI and a pull request, with your approval on plan and merge. Works from any agent harness that can run shell commands.",
+  "author": {
+    "name": "Mutagent",
+    "url": "https://mutagent.io"
+  },
+  "homepage": "https://github.com/mutagent-io/unsupervised",
+  "license": "MIT",
+  "keywords": [
+    "architech",
+    "mutagent",
+    "software-factory",
+    "coding-agents",
+    "ai-agents",
+    "pull-requests",
+    "github-issues",
+    "code-review",
+    "spec-driven-development",
+    "onboarding",
+    "headless",
+    "agent-skills"
+  ],
+  "skills": "./.",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "Unsupervised (Architech)",
+    "shortDescription": "Mutagent Software Factory",
+    "longDescription": "Install Architech, Mutagent's software-engineering harness, onboard a repository, run its Software Factory locally or on Mutagent Cloud, and hand it work: agents turn an idea or a board issue into a plan, parallel builds, independent review, CI and a pull request, with your approval on plan and merge. Works from any agent harness that can run shell commands.",
+    "developerName": "Mutagent",
+    "category": "Developer Tools",
+    "capabilities": [],
+    "websiteURL": "https://mutagent.io",
+    "supportURL": "https://github.com/mutagent-io/unsupervised/issues",
+    "privacyPolicyURL": "https://mutagent.io/privacy/",
+    "termsOfServiceURL": "https://mutagent.io/terms/",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}
