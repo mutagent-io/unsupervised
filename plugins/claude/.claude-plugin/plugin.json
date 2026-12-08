@@ -1,13 +1,17 @@
 {
   "name": "unsupervised",
   "description": "Install Architech, Mutagent's software-engineering harness, onboard a repository, run its Software Factory locally or on Mutagent Cloud, and hand it work: agents turn an idea or a board issue into a plan, parallel builds, independent review, CI and a pull request, with your approval on plan and merge. Works from any agent harness that can run shell commands.",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "author": {
     "name": "Mutagent",
     "url": "https://mutagent.io"
   },
   "homepage": "https://github.com/mutagent-io/unsupervised",
   "repository": "https://github.com/mutagent-io/unsupervised",
+  "documentationUrl": "https://docs.mutagent.io/architech/overview",
+  "supportUrl": "https://github.com/mutagent-io/unsupervised/issues",
+  "privacyPolicyUrl": "https://mutagent.io/privacy/",
+  "termsOfServiceUrl": "https://mutagent.io/terms/",
   "license": "MIT",
   "keywords": [
     "architech",

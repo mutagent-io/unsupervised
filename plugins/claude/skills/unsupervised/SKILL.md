@@ -27,7 +27,7 @@ compatibility: >-
   installer's email prompt.
 metadata:
   author: mutagent
-  skill_version: "0.1.7"
+  skill_version: "0.1.8"
   architech_checked: "0.1.68"
   homepage: "https://github.com/mutagent-io/unsupervised"
   docs: "https://docs.mutagent.io/architech/overview"

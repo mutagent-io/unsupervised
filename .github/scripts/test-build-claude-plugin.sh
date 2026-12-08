@@ -67,8 +67,8 @@ import json, sys
 m = json.load(open(sys.argv[1])); r = json.load(open(sys.argv[2]))
 same = all(m.get(k) == r.get(k) for k in ("name", "version", "description", "author", "license", "homepage", "repository"))
 print(" ".join(sorted(m)) + (" same-as-root" if same else " differs-from-root"))' "$P/.claude-plugin/plugin.json" "$ROOT/.claude-plugin/plugin.json" 2>&1; }
-check "plugin.json: root fields, no icon or skills" \
-  "author description homepage keywords license name repository version same-as-root" "$(manifest)"
+check "plugin.json: root fields and listing links, no icon or skills" \
+  "author description documentationUrl homepage keywords license name privacyPolicyUrl repository supportUrl termsOfServiceUrl version same-as-root" "$(manifest)"
 check "icon is the root icon" "" "$(cmp "$ROOT/assets/icon.png" "$P/.claude-plugin/icon.png" 2>&1)"
 check "LICENSE is the root LICENSE" "" "$(cmp "$ROOT/LICENSE" "$P/LICENSE" 2>&1)"
 check "brief template is the root one" "" "$(cmp "$ROOT/assets/brief-template.md" "$S/assets/brief-template.md" 2>&1)"

@@ -86,13 +86,13 @@ request) is waiting in the morning.
 
 ## Quick start
 
-Tested on 2026-12-08 with `unsupervised` v0.1.7, from its release branch in
+Tested on 2026-12-08 with `unsupervised` v0.1.8, from its release branch in
 a local clone before the release, each method in an empty home folder, on
 macOS (Apple Silicon) with Claude Code 2.1.337, Codex CLI 0.172.0, skills CLI
-1.10.1 and git 2.54.0: the plugin installed as version 0.1.7, and both clones
+1.10.1 and git 2.54.0: the plugin installed as version 0.1.8, and both clones
 and `npx skills add` put the skill where this section says; Codex lists it
 once, as `unsupervised:unsupervised`. The pinned clone and the tarball below
-exist once v0.1.7 is released. The skill names in each app were last checked
+exist once v0.1.8 is released. The skill names in each app were last checked
 at its prompt with v0.1.2.
 Installing the skill on Linux or Windows (WSL) is not tested yet.
 
@@ -119,7 +119,7 @@ Or from your shell, with the same result:
 ```bash
 claude plugin marketplace add mutagent-io/unsupervised
 claude plugin install unsupervised@unsupervised
-claude plugin list   # unsupervised@unsupervised, Version: 0.1.7, enabled
+claude plugin list   # unsupervised@unsupervised, Version: 0.1.8, enabled
 ```
 
 The marketplace is this repository. The plugin installs from this
@@ -168,7 +168,7 @@ or anywhere it can read, and see [For agents](#for-agents).
 are on a detached HEAD; both are expected for a tag):
 
 ```bash
-git clone --branch v0.1.7 --depth 1 https://github.com/mutagent-io/unsupervised ~/.claude/skills/unsupervised
+git clone --branch v0.1.8 --depth 1 https://github.com/mutagent-io/unsupervised ~/.claude/skills/unsupervised
 ```
 
 Every [release](https://github.com/mutagent-io/unsupervised/releases) also
@@ -177,7 +177,7 @@ folder:
 
 ```bash
 mkdir -p ~/.claude/skills
-curl -fsSL https://github.com/mutagent-io/unsupervised/releases/download/v0.1.7/unsupervised-v0.1.7.tar.gz | tar -xz -C ~/.claude/skills
+curl -fsSL https://github.com/mutagent-io/unsupervised/releases/download/v0.1.8/unsupervised-v0.1.8.tar.gz | tar -xz -C ~/.claude/skills
 ```
 
 For Codex, unpack it into `~/.agents/skills` instead; it runs as

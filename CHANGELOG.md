@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.8] - 2026-12-08
+
+Listing links for Anthropic's plugin directory.
+
+### Added
+- `.claude-plugin/plugin.json` (and the generated `plugins/claude` manifest)
+  carries `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and
+  `termsOfServiceUrl`, which the directory shows on the listing. Claude Code
+  ignores them at load time.
+
 ## [0.1.7] - 2026-12-08
 
 The Claude plugin moves to its own folder, for Anthropic's plugin directory.
