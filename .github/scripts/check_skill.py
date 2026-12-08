@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
@@ -498,6 +499,84 @@ def check_triggers(fm: dict[str, str]) -> None:
         fail("evals/triggers.json needs at least 3 should_trigger build requests that ask for Architech or the factory")
 
 
+# Anthropic's plugin directory, for an organisation it has not verified: the plugin path may
+# hold only these file types, no scripts, no dotfiles but .claude-plugin/ (which holds only
+# plugin.json or an image), no symlinks, and no code outside a fenced
+# block in Markdown. plugins/claude is the plugin path; build-claude-plugin.sh writes it.
+PLUGIN_TYPES = {".md", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
+PLUGIN_IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
+PLUGIN_TEXT_NAMES = {"LICENSE"}
+# A line of shell or code outside a fenced block (a portal finding); prose and lists are fine.
+CODE_LINE_RE = re.compile(r"^\s*(?:\$ |#!|(?:curl|wget|bash|sh|sudo|npm|npx|pip3?|python3?|node|tmux|nohup|"
+                          r"kill|mkdir|cd|git|architech|awk|sed|export|source)\s+[-/~.\"'$<]|"
+                          r"import \w|from \S+ import |def \w+\(|class \w+[:(]|function \w+\(|"
+                          r"(?:const|let|var) \w+ =)")
+
+
+def plugin_dir_problems(root: Path) -> list[str]:
+    """Everything in `root` the directory would refuse from an unverified organisation."""
+    out: list[str] = []
+    for p in sorted(root.rglob("*")):
+        rel = p.relative_to(root)
+        if p.is_symlink():
+            out.append(f"{rel}: a symlink")
+            continue
+        if any(part.startswith(".") and part != ".claude-plugin" for part in rel.parts):
+            out.append(f"{rel}: a dotfile or dot folder (only .claude-plugin/ is allowed)")
+            continue
+        if p.is_dir():
+            continue
+        if rel.parts[0] == ".claude-plugin":
+            if not (rel.name == "plugin.json" or p.suffix.lower() in PLUGIN_IMAGES) or len(rel.parts) != 2:
+                out.append(f"{rel}: .claude-plugin/ may hold only plugin.json or an image")
+        elif p.suffix.lower() not in PLUGIN_TYPES and rel.name not in PLUGIN_TEXT_NAMES:
+            out.append(f"{rel}: file type not allowed (Markdown, text, JSON, YAML or images only)")
+            continue
+        if p.suffix.lower() in PLUGIN_IMAGES:
+            continue
+        text = p.read_bytes()
+        if text.startswith(b"#!"):
+            out.append(f"{rel}: starts with #! (a script)")
+        if p.suffix.lower() == ".md":
+            fence = False
+            for n, line in enumerate(text.decode("utf-8", "replace").splitlines(), 1):
+                if re.match(r"^ {0,3}(```|~~~)", line):
+                    fence = not fence
+                elif not fence and CODE_LINE_RE.match(line):
+                    out.append(f"{rel}:{n}: code outside a fenced block: {line.strip()[:60]!r}")
+    skills = sorted(q.relative_to(root) for q in root.rglob("SKILL.md"))
+    if any(len(q.parts) != 3 or q.parts[0] != "skills" for q in skills):
+        out.append(f"skills must sit in skills/<name>/SKILL.md, found {[str(q) for q in skills]}")
+    return out
+
+
+def check_claude_plugin() -> None:
+    """plugins/claude is the directory plugin: the marketplace installs it, it is current with
+    the generator, and it holds nothing the directory refuses."""
+    plugin = ROOT / "plugins/claude"
+    market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+    entries = [p for p in market.get("plugins", []) if p.get("name") == "unsupervised"]
+    if not entries or entries[0].get("source") != "./plugins/claude":
+        fail('.claude-plugin/marketplace.json must install "./plugins/claude" (the directory plugin)')
+    if not plugin.is_dir():
+        fail("plugins/claude is missing: run .github/scripts/build-claude-plugin.sh")
+        return
+    for problem in plugin_dir_problems(plugin):
+        fail(f"plugins/claude/{problem}")
+    gen = subprocess.run(["bash", str(ROOT / ".github/scripts/build-claude-plugin.sh"), "--check"],
+                         capture_output=True, text=True)
+    if gen.returncode != 0:
+        fail("plugins/claude is out of date: run .github/scripts/build-claude-plugin.sh\n"
+             + gen.stderr.strip()[:2000])
+    codex = ROOT / ".agents/plugins/marketplace.json"
+    if codex.is_file():
+        entries = [p for p in json.loads(codex.read_text()).get("plugins", []) if p.get("name") == "unsupervised"]
+        if not entries or (entries[0].get("source") or {}).get("path") not in ("./", "./."):
+            fail(".agents/plugins/marketplace.json must point Codex at the root plugin")
+    else:
+        fail(".agents/plugins/marketplace.json is missing: Codex would install plugins/claude")
+
+
 def main() -> int:
     check_files()
     fm = check_skill_md() if (ROOT / "SKILL.md").is_file() else {}
@@ -518,6 +597,8 @@ def main() -> int:
     check_icon()
     check_manifests()
     check_triggers(fm)
+    if (ROOT / ".claude-plugin/marketplace.json").is_file():
+        check_claude_plugin()
     if failures:
         print(f"FAIL: {len(failures)} problem(s)", file=sys.stderr)
         for f in failures:

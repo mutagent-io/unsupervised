@@ -29,12 +29,36 @@ if [ -f "$ASSET" ]; then
   done
   check "ships .codex-plugin/plugin.json" yes \
     "$([ -f "$WORK/x/unsupervised/.codex-plugin/plugin.json" ] && echo yes || echo no)"
+  # The tarball has no plugins/: its marketplace installs the root plugin.
+  check "the tarball's marketplace installs the root plugin" "./" "$(python3 -c '
+import json, sys
+print([p for p in json.load(open(sys.argv[1]))["plugins"] if p["name"] == "unsupervised"][0]["source"])' \
+    "$WORK/x/unsupervised/.claude-plugin/marketplace.json" 2>&1)"
+  check "the tarball's marketplace entry is the repo one but for source" "" "$(python3 -c '
+import json, sys
+a, b = (json.load(open(f)) for f in sys.argv[1:])
+for m in (a, b):
+    for p in m["plugins"]: p.pop("source")
+print("" if a == b else "differs")' "$ROOT/.claude-plugin/marketplace.json" \
+    "$WORK/x/unsupervised/.claude-plugin/marketplace.json" 2>&1)"
+  if command -v claude >/dev/null 2>&1; then  # not in the scripts CI job; offline, in an empty config
+    mkdir -p "$WORK/claude-home"
+    cl() { (cd "$WORK/claude-home" && HOME="$WORK/claude-home" CLAUDE_CONFIG_DIR="$WORK/claude-config" claude "$@"); }
+    check "claude installs the plugin from the unpacked tarball" yes \
+      "$(cl plugin marketplace add "$WORK/x/unsupervised" >/dev/null 2>&1 \
+         && cl plugin install unsupervised@unsupervised >/dev/null 2>&1 \
+         && cl plugin list 2>&1 | grep -q "Version: $VERSION" && echo yes || echo no)"
+  else
+    echo "skip tarball install check: no claude CLI on PATH"
+  fi
   check "the runner stays executable" yes "$([ -x "$WORK/x/unsupervised/scripts/run-headless.sh" ] && echo yes || echo no)"
   extras=""
-  for d in .github evals .git; do
+  for d in .github evals .git plugins .agents; do
     if [ -e "$WORK/x/unsupervised/$d" ]; then extras="$extras $d"; fi
   done
-  check "no CI or eval files in the skill tarball" "" "$extras"
+  check "no CI, eval or directory-plugin files in the skill tarball" "" "$extras"
+  check "exactly one SKILL.md in the tarball, the root one" "./unsupervised/SKILL.md" \
+    "$(cd "$WORK/x" && find . -name SKILL.md)"
 fi
 
 # The OpenAI plugin directory upload: one plugin root (unsupervised/), one Codex manifest,
@@ -82,7 +106,7 @@ print(" ".join(sorted({t for t in links if not re.match(r"^([a-z]+:|#)", t)})))'
     || echo "README link check did not run (exit $?)")"
   check "the zipped runner stays executable" yes "$([ -x "$P/skills/mutagent/scripts/run-headless.sh" ] && echo yes || echo no)"
   check "no excluded files in the zip" "" \
-    "$(unzip -Z1 "$ZIP" | grep -E '(^|/)(\.git|\.github|\.architech|\.claude-plugin|evals|\.DS_Store)(/|$)' || true)"
+    "$(unzip -Z1 "$ZIP" | grep -E '(^|/)(\.git|\.github|\.architech|\.claude-plugin|\.agents|plugins|evals|\.DS_Store)(/|$)' || true)"
   check "no symlinks in the zip" "0" "$(python3 -c '
 import sys, zipfile
 print(sum((i.external_attr >> 16) & 0o170000 == 0o120000 for i in zipfile.ZipFile(sys.argv[1]).infolist()))' "$ZIP")"

@@ -80,6 +80,8 @@ jobs:
         run: npm install -g @anthropic-ai/claude-code@2.1.312
       - name: Validate plugin + marketplace
         run: claude plugin validate .
+      - name: Validate the directory plugin (plugins/claude)
+        run: claude plugin validate plugins/claude --profile directory --strict
 
   scripts:
     name: Scripts (runner and release build)
@@ -96,5 +98,7 @@ jobs:
         run: bash .github/scripts/test-run-headless.sh
       - name: Release build, dry run
         run: bash .github/scripts/test-build-release.sh
+      - name: Claude directory plugin generator (plugins/claude)
+        run: bash .github/scripts/test-build-claude-plugin.sh
       - name: Release decision, dry run (every merge shape)
         run: bash .github/scripts/test-release-plan.sh

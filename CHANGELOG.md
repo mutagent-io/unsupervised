@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.1.7] - 2026-12-08
+
+The Claude plugin moves to its own folder, for Anthropic's plugin directory.
+
+### Added
+- `plugins/claude/`: the Claude plugin, generated from the root skill by
+  `.github/scripts/build-claude-plugin.sh`. The directory checks only that
+  folder, which holds Markdown, JSON, YAML and the icon: the headless runner
+  ships as a bash block in `references/run-headless.md` (its first line a
+  comment, not an interpreter line) that the agent extracts to the run folder,
+  checks and runs with `bash`, the install
+  steps point to the install docs, and `AGENTS.md` is linked on GitHub. The
+  root `SKILL.md` stays the one source.
+- `.agents/plugins/marketplace.json`: Codex installs the root plugin, with the
+  runner as a script. Codex (checked on 0.172.0) scans nested skill folders
+  and would list the skill twice; as a workaround, the Claude copy carries a
+  product restriction (`agents/openai.yaml`, `policy.products: [atlas]`) that
+  hides it from Codex and ChatGPT, so Codex lists the skill once.
+- `check_skill.py` fails when `plugins/claude/` is out of date with the
+  generator or holds a file type the directory refuses;
+  `test-build-claude-plugin.sh` tests the generator.
+
+### Changed
+- `.claude-plugin/marketplace.json` installs `./plugins/claude`. The install
+  commands are unchanged.
+- The release tarball and the OpenAI ZIP still hold the root skill only, not
+  `plugins/`; the tarball's marketplace installs its own root.
+
 ## [0.1.6] - 2026-11-27
 
 Prepared for the Claude and OpenAI plugin directories.

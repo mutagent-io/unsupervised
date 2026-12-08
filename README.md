@@ -86,13 +86,14 @@ request) is waiting in the morning.
 
 ## Quick start
 
-Tested on 2026-11-27 with `unsupervised` v0.1.6, from its release branch in
+Tested on 2026-12-08 with `unsupervised` v0.1.7, from its release branch in
 a local clone before the release, each method in an empty home folder, on
-macOS (Apple Silicon) with Claude Code 2.1.332, skills CLI 1.9.1 and git
-2.54.0: the plugin installed as version 0.1.6, and both clones and
-`npx skills add` put the skill where this section says. The pinned clone and
-the tarball below exist once v0.1.6 is released. The skill names in each app
-(and Codex CLI 0.159.0) were last checked at its prompt with v0.1.2.
+macOS (Apple Silicon) with Claude Code 2.1.337, Codex CLI 0.172.0, skills CLI
+1.10.1 and git 2.54.0: the plugin installed as version 0.1.7, and both clones
+and `npx skills add` put the skill where this section says; Codex lists it
+once, as `unsupervised:unsupervised`. The pinned clone and the tarball below
+exist once v0.1.7 is released. The skill names in each app were last checked
+at its prompt with v0.1.2.
 Installing the skill on Linux or Windows (WSL) is not tested yet.
 
 Pick one method. If you install the plugin and also keep a copy in
@@ -118,7 +119,7 @@ Or from your shell, with the same result:
 ```bash
 claude plugin marketplace add mutagent-io/unsupervised
 claude plugin install unsupervised@unsupervised
-claude plugin list   # unsupervised@unsupervised, Version: 0.1.6, enabled
+claude plugin list   # unsupervised@unsupervised, Version: 0.1.7, enabled
 ```
 
 The marketplace is this repository. The plugin installs from this
@@ -127,6 +128,11 @@ directory, so a search in `/plugin` Discover won't find it until you add this
 marketplace (the first command above). Claude Code clones the marketplace
 over SSH and, when that fails, over HTTPS, so you need no GitHub account or
 key.
+
+The plugin it installs lives in [`plugins/claude/`](plugins/claude), the
+folder Anthropic's plugin directory checks. It is generated from the skill at
+the root (`.github/scripts/build-claude-plugin.sh`) and carries the headless
+runner as a bash block that your agent extracts and runs with `bash`.
 
 | | Command |
 |---|---|
@@ -162,7 +168,7 @@ or anywhere it can read, and see [For agents](#for-agents).
 are on a detached HEAD; both are expected for a tag):
 
 ```bash
-git clone --branch v0.1.6 --depth 1 https://github.com/mutagent-io/unsupervised ~/.claude/skills/unsupervised
+git clone --branch v0.1.7 --depth 1 https://github.com/mutagent-io/unsupervised ~/.claude/skills/unsupervised
 ```
 
 Every [release](https://github.com/mutagent-io/unsupervised/releases) also
@@ -171,7 +177,7 @@ folder:
 
 ```bash
 mkdir -p ~/.claude/skills
-curl -fsSL https://github.com/mutagent-io/unsupervised/releases/download/v0.1.6/unsupervised-v0.1.6.tar.gz | tar -xz -C ~/.claude/skills
+curl -fsSL https://github.com/mutagent-io/unsupervised/releases/download/v0.1.7/unsupervised-v0.1.7.tar.gz | tar -xz -C ~/.claude/skills
 ```
 
 For Codex, unpack it into `~/.agents/skills` instead; it runs as
@@ -217,7 +223,8 @@ and runs it as `$unsupervised:unsupervised`, and links
 
 ### 4. Codex plugin (and the ChatGPT desktop app)
 
-Codex can install the plugin from this repository's marketplace:
+Codex can install the plugin from this repository's marketplace
+(`.agents/plugins/marketplace.json`, the skill at the root):
 
 ```bash
 codex plugin marketplace add mutagent-io/unsupervised

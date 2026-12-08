@@ -1,0 +1,4 @@
+# Codex scans nested skill folders (codex-cli 0.172.0): this hides the Claude directory
+# copy from Codex and ChatGPT, so the root skill is not listed twice.
+policy:
+  products: [atlas]

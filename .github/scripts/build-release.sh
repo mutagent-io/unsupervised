@@ -38,6 +38,18 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir "$STAGE/unsupervised"
 (cd "$ROOT" && cp -R SKILL.md AGENTS.md README.md LICENSE CHANGELOG.md references assets scripts agents \
   .claude-plugin .codex-plugin "$STAGE/unsupervised/")
+# The repo's marketplace installs plugins/claude, which the tarball leaves out: the
+# tarball's marketplace installs its own root instead.
+python3 - "$STAGE/unsupervised/.claude-plugin/marketplace.json" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+old = '      "source": "./plugins/claude",\n'
+if text.count(old) != 1:
+    sys.exit(f"{path}: expected one line {old.strip()!r}")
+with open(path, "w", encoding="utf-8") as f:
+    f.write(text.replace(old, '      "source": "./",\n'))
+PY
 ASSET="$OUT/unsupervised-$TAG.tar.gz"
 tar -czf "$ASSET" -C "$STAGE" unsupervised
 

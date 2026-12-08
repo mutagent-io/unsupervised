@@ -43,6 +43,8 @@ Keep it small, and treat every file as public.
 | `scripts/run-headless.sh` | The headless runner (bash only) |
 | `evals/triggers.json` | Prompts that should and should not load the skill |
 | `.claude-plugin/` | Plugin and marketplace manifests |
+| `.agents/plugins/marketplace.json` | The Codex marketplace: the root plugin |
+| `plugins/claude/` | Generated, never edited: the Claude plugin for Anthropic's directory. Rerun `bash .github/scripts/build-claude-plugin.sh` after changing the skill |
 | `.github/` | CI and the check scripts |
 
 ## Run the checks
@@ -56,9 +58,11 @@ python3 .github/scripts/sanitize.py --check --git   # the same, in commit author
 bash .github/scripts/test-sanitize.sh         # the sanitizer's own tests
 bash .github/scripts/test-run-headless.sh     # the runner, against a fake architech
 bash .github/scripts/test-build-release.sh    # the release tarball and notes, dry run
+bash .github/scripts/test-build-claude-plugin.sh   # the generated plugins/claude
 bash .github/scripts/test-release-plan.sh     # when a release happens, for every merge shape
 shellcheck scripts/*.sh .github/scripts/*.sh
 claude plugin validate .                      # Claude Code manifests
+claude plugin validate plugins/claude --profile directory --strict   # the directory plugin
 skills-ref validate "$PWD"                    # Agent Skills spec; needs a checkout folder named `unsupervised`
 ```
 
@@ -84,8 +88,10 @@ Bump these together, in one pull request:
 1. `metadata.skill_version` in `SKILL.md`
 2. `version` in `.claude-plugin/plugin.json`
 3. the plugin's `version` in `.claude-plugin/marketplace.json`
-4. a new top entry in `CHANGELOG.md`
-5. the README's Quick start: run every method again from the public
+4. `version` in `.codex-plugin/plugin.json`, then rerun
+   `bash .github/scripts/build-claude-plugin.sh` (the generated manifest)
+5. a new top entry in `CHANGELOG.md`
+6. the README's Quick start: run every method again from the public
    repository in an empty home folder, then update its `Tested on` line and
    the pinned `--branch v<version>` and tarball commands
 
