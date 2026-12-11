@@ -357,9 +357,9 @@ def check_readme_install(fm: dict[str, str]) -> None:
         fail(f"README.md must pin the current release: {pin!r}")
 
 
-def check_release_gate() -> None:
+def check_release_gate(root: Path = ROOT) -> None:
     """A push to main publishes only after Validate passed on that commit."""
-    p = ROOT / ".github/workflows/release.yml"
+    p = root / ".github/workflows/release.yml"
     if not p.is_file():
         return
     text = p.read_text(encoding="utf-8")
@@ -373,6 +373,88 @@ def check_release_gate() -> None:
         fail("release.yml must release only when that Validate run succeeded")
     if "github.event.workflow_run.head_sha" not in text:
         fail("release.yml must check out the commit Validate checked")
+    cond = re.sub(r"\s+", " ", _job_if(text.splitlines(), "release"))
+    same_repo = ("github.event.workflow_run.head_repository.full_name == github.repository",
+                 "github.repository == github.event.workflow_run.head_repository.full_name")
+    if not any(g in cond for g in same_repo):
+        fail("release.yml's release job `if:` must release only a Validate run of this repository, never a fork's")
+
+
+def _scalar(value: str) -> str:
+    """A one-line YAML scalar as its value: trailing comment and quotes removed."""
+    value = value.strip()
+    if value[:1] in "'\"":
+        close = value.find(value[0], 1)
+        return value[1:close] if close > 0 else value[1:]
+    return re.sub(r"\s+#.*$", "", value).strip()
+
+
+def _indent(line: str) -> int:
+    return len(line) - len(line.lstrip())
+
+
+def _block(lines: list[str], i: int, indent: int) -> list[str]:
+    """Lines after lines[i] until the next non-blank line indented at most `indent`."""
+    out = []
+    for line in lines[i + 1:]:
+        if line.strip() and not line.lstrip().startswith("#") and _indent(line) <= indent:
+            break
+        out.append(line)
+    return out
+
+
+def _job_if(lines: list[str], job: str) -> str:
+    """The `if:` condition of a top-level job, folded scalars joined, `${{ }}` removed."""
+    for i, line in enumerate(lines):
+        if line.rstrip() != "jobs:":
+            continue
+        for j, jl in enumerate(lines[i + 1:], i + 1):
+            if jl.strip() and not jl.lstrip().startswith("#") and _indent(jl) == 0:
+                break
+            if jl.rstrip() != f"  {job}:":
+                continue
+            body = _block(lines, j, 2)
+            keys = [b for b in body if b.strip() and not b.lstrip().startswith("#")]
+            depth = min((_indent(b) for b in keys), default=4)
+            for k, bl in enumerate(body):
+                m = re.match(rf"^ {{{depth}}}if:\s*(.*)$", bl)
+                if not m:
+                    continue
+                head = m.group(1).strip()
+                if head[:1] in ">|":
+                    cond = " ".join(b.strip() for b in _block(body, k, depth) if b.strip())
+                else:
+                    cond = _scalar(head)
+                return re.sub(r"^\$\{\{(.*)\}\}$", r"\1", cond.strip()).strip()
+    return ""
+
+
+def check_workflow_hardening(root: Path = ROOT) -> None:
+    """Every action is pinned to a commit and no checkout keeps its token."""
+    for p in sorted((root / ".github/workflows").glob("*.yml")):
+        lines = p.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines):
+            step = re.match(r"^(\s*)- ", line)
+            if not step:
+                continue
+            dash = len(step.group(1))
+            # the step's own keys: its first line, then lines indented past the dash
+            body = [(i, " " * (dash + 2) + line[dash + 2:])]
+            body += [(i + 1 + k, b) for k, b in enumerate(_block(lines, i, dash))]
+            uses = next(((n, m.group(1)) for n, b in body
+                         if (m := re.match(rf"^ {{{dash + 2}}}uses:\s*(.*)$", b))), None)
+            if not uses:
+                continue
+            n, action = uses[0] + 1, _scalar(uses[1])
+            if action.startswith("./"):
+                continue
+            if not re.search(r"@[0-9a-f]{40}$", action):
+                fail(f"{p.name}:{n} pin {action} to a full commit SHA (version in a comment)")
+            if action.startswith("actions/checkout@"):
+                persist = [_scalar(m.group(1)) for _, b in body
+                           if (m := re.match(r"^\s*persist-credentials:\s*(.*)$", b))]
+                if persist != ["false"]:
+                    fail(f"{p.name}:{n} checkout must set persist-credentials: false")
 
 
 def check_links() -> None:
@@ -591,6 +673,7 @@ def main() -> int:
     check_readme_install(fm)
     check_execute_merges()
     check_release_gate()
+    check_workflow_hardening()
     check_links()
     if fm and (ROOT / ".claude-plugin/plugin.json").is_file():
         check_versions(fm)
