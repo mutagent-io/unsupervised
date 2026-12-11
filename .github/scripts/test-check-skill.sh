@@ -69,5 +69,14 @@ check "guard only in a comment"     fail "$(release "$NOGATE" "# github.event.wo
 check "quoted one-line job if"      pass "$(release "    if: \"github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository\"
 " "" | run check_release_gate release.yml)"
 
+check "outdented comment in the job" pass "$(release "$GATE# a comment at column 0 inside the release job
+" "" | run check_release_gate release.yml)"
+check "comment before the job"      pass "$(release "$GATE" "" | awk '/^  release:$/ { print "# a comment at column 0 inside jobs" } 1' | run check_release_gate release.yml)"
+check "extra whitespace in job if"  pass "$(release "    if: >-
+      github.event_name == 'workflow_dispatch'  ||
+      (github.event.workflow_run.conclusion == 'success'   &&
+       github.event.workflow_run.head_repository.full_name   ==   github.repository)
+" "" | run check_release_gate release.yml)"
+
 echo "$PASS passed, $FAILN failed"
 [ "$FAILN" -eq 0 ]

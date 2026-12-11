@@ -409,12 +409,13 @@ def _job_if(lines: list[str], job: str) -> str:
         if line.rstrip() != "jobs:":
             continue
         for j, jl in enumerate(lines[i + 1:], i + 1):
-            if jl.strip() and _indent(jl) == 0:
+            if jl.strip() and not jl.lstrip().startswith("#") and _indent(jl) == 0:
                 break
             if jl.rstrip() != f"  {job}:":
                 continue
             body = _block(lines, j, 2)
-            depth = min((_indent(b) for b in body if b.strip()), default=4)
+            keys = [b for b in body if b.strip() and not b.lstrip().startswith("#")]
+            depth = min((_indent(b) for b in keys), default=4)
             for k, bl in enumerate(body):
                 m = re.match(rf"^ {{{depth}}}if:\s*(.*)$", bl)
                 if not m:
