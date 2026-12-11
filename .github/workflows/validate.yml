@@ -102,3 +102,5 @@ jobs:
         run: bash .github/scripts/test-build-claude-plugin.sh
       - name: Release decision, dry run (every merge shape)
         run: bash .github/scripts/test-release-plan.sh
+      - name: Workflow checks in check_skill.py (pins, credentials, release gate)
+        run: bash .github/scripts/test-check-skill.sh
