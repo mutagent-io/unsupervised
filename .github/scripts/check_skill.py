@@ -373,6 +373,28 @@ def check_release_gate() -> None:
         fail("release.yml must release only when that Validate run succeeded")
     if "github.event.workflow_run.head_sha" not in text:
         fail("release.yml must check out the commit Validate checked")
+    if "github.event.workflow_run.head_repository.full_name == github.repository" not in text:
+        fail("release.yml must release only a Validate run of this repository, never a fork's")
+
+
+def check_workflow_hardening() -> None:
+    """Every action is pinned to a commit and no checkout keeps its token."""
+    for p in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        lines = p.read_text(encoding="utf-8").splitlines()
+        for n, line in enumerate(lines, 1):
+            m = re.match(r"^\s*(?:- )?uses:\s*([^\s#]+)", line)
+            if not m or m.group(1).startswith("./"):
+                continue
+            if not re.search(r"@[0-9a-f]{40}$", m.group(1)):
+                fail(f"{p.name}:{n} pin {m.group(1)} to a full commit SHA (version in a comment)")
+            if "actions/checkout@" in m.group(1):
+                step = []
+                for nxt in lines[n:]:
+                    if re.match(r"^\s*- ", nxt):
+                        break
+                    step.append(nxt)
+                if not any(re.match(r"^\s*persist-credentials:\s*false\b", s) for s in step):
+                    fail(f"{p.name}:{n} checkout must set persist-credentials: false")
 
 
 def check_links() -> None:
@@ -591,6 +613,7 @@ def main() -> int:
     check_readme_install(fm)
     check_execute_merges()
     check_release_gate()
+    check_workflow_hardening()
     check_links()
     if fm and (ROOT / ".claude-plugin/plugin.json").is_file():
         check_versions(fm)
