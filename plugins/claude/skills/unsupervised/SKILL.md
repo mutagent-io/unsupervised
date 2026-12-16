@@ -27,7 +27,7 @@ compatibility: >-
   installer's email prompt.
 metadata:
   author: mutagent
-  skill_version: "0.1.8"
+  skill_version: "0.1.9"
   architech_checked: "0.1.68"
   homepage: "https://github.com/mutagent-io/unsupervised"
   docs: "https://docs.mutagent.io/architech/overview"
@@ -87,7 +87,7 @@ What is known per host:
 | Host | Notes |
 |---|---|
 | **Claude Code** | Loads this skill natively (plugin, or a folder in `~/.claude/skills`). A shell call stops after 2 minutes by default, 10 at most; it can run a command in the background and come back to it. |
-| **Codex** | Loads this skill from `~/.agents/skills` or a repository's `.agents/skills`. Checked with codex-cli 0.159.0 in its default sandbox: every `tmux -L unsupervised` call (its socket lives outside the workspace), `architech update --check` (it writes outside the workspace) and `pgrep` stop for your approval, about 25 for a setup and one run; reads in the workspace and the headless run itself need none. Expect them and approve each one. Codex offers to stop asking for `tmux -L unsupervised` commands, but that saves a lasting rule: choose it only if you want it permanently. |
+| **Codex** | Loads this skill from `~/.agents/skills` or a repository's `.agents/skills`. Headless runs need network access and permission to write to `~/.architech`. For `codex exec`, use `-s workspace-write -c sandbox_workspace_write.network_access=true -c "sandbox_workspace_write.writable_roots=[\"$HOME/.architech\"]"`. Interactively, approve the escalation when asked. `tmux -L unsupervised`, `architech update --check` and `pgrep` may also ask for approval. Codex offers to stop asking for `tmux -L unsupervised` commands, but that saves a lasting rule: choose it only if you want it permanently. |
 | **Other harnesses** | Point it at [AGENTS.md](https://github.com/mutagent-io/unsupervised/blob/main/AGENTS.md) or this file. Before the first run, find out from its docs or a quick test: does a shell call have a time limit, does a process started with `nohup ... &` survive the call, is tmux installed, and can it ask you a question mid-task? Section 5 picks the mode from the answers. |
 
 ## 2. Ground rules (every phase)
@@ -317,7 +317,8 @@ with the user.
 | `/monitor` | Monitor | CI/CD, deploy health, production |
 
 **Session essentials:** `/help` (every command), `/login`, `/model`,
-`/onboard`, `/status` (progress of dispatched work), `/sync` (read the
+`/onboard`, `/status` (dispatched work, cloud factory runs, what needs your
+attention and any problems), `/sync` (read the
 project board), `/agents` (the agent roster), `/trace` (browse session logs,
 read-only), `/mcp` (manage your MCP servers), `/workflows` (list saved
 multi-agent scripts; it doesn't run them).

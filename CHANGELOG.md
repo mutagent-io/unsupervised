@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9] - 2026-12-16
+
+### Fixed
+- Agents now use `/status` to report live cloud factory runs, decisions and
+  problems. The skill explains the permissions headless runs need and why
+  `NO_VERDICT` is normal for a status check.
+
 ## [0.1.8] - 2026-12-08
 
 Listing links for Anthropic's plugin directory.
