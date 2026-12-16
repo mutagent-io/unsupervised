@@ -165,7 +165,7 @@ plus your own wall-clock cap.
 |---|---|---|
 | `DONE` | The brief's last line said done | Read the output file the brief named; check its "Done when" |
 | `BLOCKED` | It needed a decision it could not ask for | Read `out.txt`, add the answer to the brief, run again |
-| `NO_VERDICT` | The turn ended without the brief's last line | Read `out.txt`; usually a missing answer or an unclear brief |
+| `NO_VERDICT` | The turn ended without the brief's last line | Normal for `/status`: relay the answer in `out.txt`. For a brief, check for a missing answer or an unclear request |
 | `FAILED` | It said it failed, or exited non-zero | Read `err.txt` first: sign-in, provider, network |
 | `TIMEOUT` | Stopped at the cap; nothing left running | Narrow the task or raise `--timeout` |
 | `INTERRUPTED` | Stopped by a signal: the runner (a shell call ending, Ctrl-C) or Architech's group (`kill -TERM -- -<pgid>`); nothing left running | If you didn't stop it on purpose, start it detached, as above |
@@ -173,9 +173,9 @@ plus your own wall-clock cap.
 ### Long runs and fan-out
 
 - **Time limits:** start long runs detached, as above, and poll.
-- **Sandboxes:** a sandboxed harness has to allow network access and
-  Architech's own writes outside the workspace; otherwise expect permission or
-  network errors that are not Architech faults.
+- **Sandboxes:** headless runs need network access and permission to write to
+  `~/.architech`. Approve the escalation when asked. For non-interactive runs,
+  see your harness's settings in SKILL.md, section 1.
 - **Parallel and delegation:** one `--run` directory per task. Several headless
   runs can go at once, each its own session; a harness that delegates can give
   each sub-agent one run.

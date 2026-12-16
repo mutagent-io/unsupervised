@@ -180,7 +180,8 @@ the background (SKILL.md, section 5) or the user runs:
   `/monitor`. Under `calibrating` the plan and the merge wait for the user;
   the preset table above says when each one asks. `--interactive` pauses
   after the plan; `--dry-run` writes the plan only.
-- `/status` follows dispatched work. Landing a `/dispatch` pull request is
+- `/status` follows dispatched work and shows cloud factory runs, what needs
+  your attention and any problems. Landing a `/dispatch` pull request is
   `/ship`, the user's, in an interactive session (SKILL.md, section 5).
 
 The `architech factory runs ...` commands control Cloud runs, not local work.
@@ -268,8 +269,10 @@ check what an event would start.
 
 | To see | Local | Cloud |
 |---|---|---|
-| Progress | `/status` | `architech factory runs list --factory <id> --json`, `runs show <run-id> --json` |
-| A run's stages, pull requests, pending gate | `/status`, the board | `architech factory runs logs <run-id> --follow --json` |
+| Progress | `/status` | Use [the headless runner](dispatch.md) (`run-headless.sh`) with `--prompt /status`. Relay the whole answer in `out.txt`, including `NEEDS YOU` and `PROBLEMS`. Only factories with active runs have a `CLOUD FACTORY · <factory>` section. When idle, include the factories table. |
+| Active runs and current steps | `/status`, the board | Get `<id>` from `architech factory list --json` (`data.factories[].id`), then run `architech factory follow --once --factory <id> --json` (`data.runs[].steps`, `steps[].now`). |
+| Finished and queued runs | The board | `architech factory runs list --factory <id> --json` |
+| A run on a server without a feed | | If `follow` exits 3, use `architech factory runs logs <run-id> --follow --json` for each run. |
 | Open questions | The session shows them | `architech factory escalations list --json` |
 | Spend | | `architech factory cost --run <run-id> --json` |
 
