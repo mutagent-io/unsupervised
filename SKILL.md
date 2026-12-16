@@ -28,7 +28,7 @@ compatibility: >-
 metadata:
   author: mutagent
   skill_version: "0.1.9"
-  architech_checked: "0.1.68"
+  architech_checked: "0.1.119"
   homepage: "https://github.com/mutagent-io/unsupervised"
   docs: "https://docs.mutagent.io/architech/overview"
 ---
@@ -350,7 +350,7 @@ a gate or answer its question yourself, never merge. Details:
 | `Email not accepted` | The download service did not take that address: check the spelling and rerun; `--reset` enters a different one |
 | No model answers in the session | `/login`, then `/model`; `architech doctor --strict` shows what it found |
 | A headless run never returns | Use `<skill-dir>/scripts/run-headless.sh`; by hand, close stdin (`</dev/null`) and cap the time |
-| A headless run ends with `NO_VERDICT` or `BLOCKED` | It could not ask you: read `out.txt`, add the missing answer to the brief, run again |
+| A headless run ends with `NO_VERDICT` or `BLOCKED` | `NO_VERDICT` is normal for `/status`: relay all of `out.txt`. For a blocked brief, read `out.txt`, add the missing answer and run again. |
 | A headless run ends `INTERRUPTED` | Something stopped the runner (often the shell call ending); Architech was stopped too. Start it detached (section 5) |
 | Onboarding wants to change files you care about | Decline that step; it never overwrites context you wrote |
 

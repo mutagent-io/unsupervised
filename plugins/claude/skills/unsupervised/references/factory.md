@@ -269,8 +269,10 @@ check what an event would start.
 
 | To see | Local | Cloud |
 |---|---|---|
-| Progress | `/status` | Use [the headless runner](dispatch.md) (`run-headless.sh`) with `--prompt /status`. Relay `NEEDS YOU`, `PROBLEMS` and each `CLOUD FACTORY · <factory>` section from `out.txt`. |
-| Run steps and current activity | `/status`, the board | For JSON, use `architech factory follow --once --json` (`data.runs[].steps`, `steps[].now`). |
+| Progress | `/status` | Use [the headless runner](dispatch.md) (`run-headless.sh`) with `--prompt /status`. Relay the whole answer in `out.txt`, including `NEEDS YOU` and `PROBLEMS`. Only factories with active runs have a `CLOUD FACTORY · <factory>` section. When idle, include the factories table. |
+| Active runs and current steps | `/status`, the board | Get `<id>` from `architech factory list --json` (`data.factories[].id`), then run `architech factory follow --once --factory <id> --json` (`data.runs[].steps`, `steps[].now`). |
+| Finished and queued runs | The board | `architech factory runs list --factory <id> --json` |
+| A run on a server without a feed | | If `follow` exits 3, use `architech factory runs logs <run-id> --follow --json` for each run. |
 | Open questions | The session shows them | `architech factory escalations list --json` |
 | Spend | | `architech factory cost --run <run-id> --json` |
 

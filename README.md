@@ -88,7 +88,8 @@ request) is waiting in the morning.
 
 Tested on 2026-12-16 with `unsupervised` v0.1.9, from a local clone of the
 release branch, each method in an empty home folder on macOS (Apple Silicon).
-Claude Code 2.1.312 and Codex CLI 0.159.0 installed and enabled the plugin.
+The plugin installed as version 0.1.9 in Claude Code 2.1.312 and Codex CLI
+0.159.0. Codex lists it once, as `unsupervised:unsupervised`.
 Both git clones (git 2.50.1) and `npx skills add` (skills CLI 1.11.0) put the
 skill where this section says. The pinned clone and the tarball below exist
 once v0.1.9 is released. The skill names in each app were last checked
