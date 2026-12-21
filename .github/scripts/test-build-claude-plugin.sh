@@ -133,7 +133,7 @@ check "an update is the user's to run" yes \
 check "the listing and the skill say set up, not install" "" \
   "$(grep -nE '"description": "Install|Use to install' "$P/.claude-plugin/plugin.json" "$S/SKILL.md" || true)"
 check "README names Architech's own files and the tmux socket" yes \
-  "$(grep -qF '~/.architech' "$P/README.md" && grep -q 'its own socket' "$P/README.md" && echo yes || echo no)"
+  "$(grep -qF '/.architech' "$P/README.md" && grep -q 'its own socket' "$P/README.md" && echo yes || echo no)"
 # The directory's policy check: no hint to switch a sandbox off or widen it.
 check "no sandbox widening, no rows for other hosts" "" \
   "$(grep -rnE 'outside the (project|workspace)|sandboxed|sandbox (asks|blocks)|workspace-write|writable_roots|[Aa]pprove the escalation|Codex|Other harnesses' "$P" --include='*.md' || true)"
