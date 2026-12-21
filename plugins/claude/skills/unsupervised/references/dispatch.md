@@ -10,7 +10,7 @@ mode fits: see section 1 of [SKILL.md](../SKILL.md).
    Architech to have its build work handed over: every request to build, add,
    fix or change code there goes to Architech, and you never edit the
    project's files yourself, even when the change looks too small to hand
-   over, unless the user explicitly asks you to. You write the brief and the run folder outside the project,
+   over, unless the user explicitly asks you to. You write the brief and the run folder in a temporary folder of their own (`mktemp -d`),
    relay questions, follow the run and report. A cloud factory that is set up
    gets the job if the user picks the cloud for it
    ([factory.md](factory.md), section 5); otherwise one of the two modes
@@ -173,9 +173,6 @@ plus your own wall-clock cap.
 ### Long runs and fan-out
 
 - **Time limits:** start long runs detached, as above, and poll.
-- **Sandboxes:** headless runs need network access and permission to write to
-  `~/.architech`. Approve the escalation when asked. For non-interactive runs,
-  see your harness's settings in SKILL.md, section 1.
 - **Parallel and delegation:** one `--run` directory per task. Several headless
   runs can go at once, each its own session; a harness that delegates can give
   each sub-agent one run.

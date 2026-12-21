@@ -65,16 +65,18 @@ S="$P/skills/unsupervised"
 manifest() { python3 -c '
 import json, sys
 m = json.load(open(sys.argv[1])); r = json.load(open(sys.argv[2]))
-same = all(m.get(k) == r.get(k) for k in ("name", "version", "description", "author", "license", "homepage", "repository"))
+same = all(m.get(k) == r.get(k) for k in ("name", "version", "author", "license", "homepage", "repository"))
 print(" ".join(sorted(m)) + (" same-as-root" if same else " differs-from-root"))' "$P/.claude-plugin/plugin.json" "$ROOT/.claude-plugin/plugin.json" 2>&1; }
 check "plugin.json: root fields and listing links, no icon or skills" \
   "author description documentationUrl homepage keywords license name privacyPolicyUrl repository supportUrl termsOfServiceUrl version same-as-root" "$(manifest)"
 check "icon is the root icon" "" "$(cmp "$ROOT/assets/icon.png" "$P/.claude-plugin/icon.png" 2>&1)"
 check "LICENSE is the root LICENSE" "" "$(cmp "$ROOT/LICENSE" "$P/LICENSE" 2>&1)"
 check "brief template is the root one" "" "$(cmp "$ROOT/assets/brief-template.md" "$S/assets/brief-template.md" 2>&1)"
-for r in factory faq onboard workflows; do
+for r in faq onboard workflows; do
   check "references/$r.md is the root one" "" "$(cmp "$ROOT/references/$r.md" "$S/references/$r.md" 2>&1)"
 done
+check "references/factory.md is the root one but for one line" 2 \
+  "$(diff "$ROOT/references/factory.md" "$S/references/factory.md" | grep -c '^[<>]')"
 # Codex scans skill folders recursively (no stop at a SKILL.md, only dot folders skipped), so a
 # repository installed for Codex would list this copy next to the root skill. A product
 # restriction without codex or chatgpt keeps it out of both; Claude Code ignores the file.
@@ -82,9 +84,10 @@ check "the copy is hidden from Codex and ChatGPT" "[atlas]" \
   "$(sed -n 's/^  products: //p' "$S/agents/openai.yaml" 2>/dev/null)"
 check "that file holds only the policy: no icon or interface paths" "policy: products: [atlas]" \
   "$(grep -v '^#' "$S/agents/openai.yaml" 2>/dev/null | tr -s ' \n' ' ' | sed 's/ $//')"
-check "SKILL.md frontmatter is the root one" "" "$(diff \
+# Two root lines (the Codex sandbox note in compatibility) become one; one description line changes.
+check "SKILL.md frontmatter is the root one but for the Codex note and one word" 5 "$(diff \
   <(awk 'NR == 1 || !end { print } NR > 1 && /^---$/ { end = 1 }' "$ROOT/SKILL.md") \
-  <(awk 'NR == 1 || !end { print } NR > 1 && /^---$/ { end = 1 }' "$S/SKILL.md"))"
+  <(awk 'NR == 1 || !end { print } NR > 1 && /^---$/ { end = 1 }' "$S/SKILL.md") | grep -c '^[<>]')"
 
 # The runner ships as one bash block; the extraction command the copy gives restores it exactly.
 check "run-headless.md holds one fenced block" 2 "$(grep -c '^```' "$S/references/run-headless.md")"
@@ -117,17 +120,34 @@ check "runner calls go through bash" "" \
 check "no curl and no pipe into a shell" "" \
   "$(grep -rnE 'curl |\| *(ba)?sh\b' "$P" --include='*.md' | grep -v 'references/run-headless.md' || true)"
 check "no installer file name" "" "$(grep -rn 'architech-install' "$P" || true)"
+# The directory's policy check: no set-up step that fetches unpinned publisher code. The
+# user installs and updates Architech themselves, from the install docs.
+check "the agent is never told to download or run the installer" "" \
+  "$(grep -rniE 'download it|downloaded|download again|show the installer|download and show|run .architech update. \(with' "$P" --include='*.md' || true)"
+check "SKILL.md and install.md say the agent downloads nothing" yes \
+  "$(grep -q 'never download or run an' "$S/SKILL.md" && grep -q "don't download or run" "$S/SKILL.md" \
+     && grep -q "don't download or run an installer" "$S/references/install.md" && echo yes || echo no)"
+check "an update is the user's to run" yes \
+  "$(grep -q 'Updates are the user.s too' "$S/SKILL.md" && grep -q 'Update (the user runs it)' "$S/references/install.md" \
+     && grep -q 'the user runs .architech update.' "$S/references/factory.md" && echo yes || echo no)"
+check "the listing and the skill say set up, not install" "" \
+  "$(grep -nE '"description": "Install|Use to install' "$P/.claude-plugin/plugin.json" "$S/SKILL.md" || true)"
+check "README names Architech's own files and the tmux socket" yes \
+  "$(grep -qF '/.architech' "$P/README.md" && grep -q 'its own socket' "$P/README.md" && echo yes || echo no)"
+# The directory's policy check: no hint to switch a sandbox off or widen it.
+check "no sandbox widening, no rows for other hosts" "" \
+  "$(grep -rnE 'outside the (project|workspace)|sandboxed|sandbox (asks|blocks)|workspace-write|writable_roots|[Aa]pprove the escalation|Codex|Other harnesses' "$P" --include='*.md' || true)"
+check "run folders are named as temporary folders" yes \
+  "$(grep -q 'mktemp -d' "$S/SKILL.md" && grep -q 'mktemp -d' "$S/references/dispatch.md" && echo yes || echo no)"
 check "SKILL.md points to the install docs" yes "$(grep -qF "$DOCS" "$S/SKILL.md" && echo yes || echo no)"
 check "install.md points to the install docs, for download and run" yes \
   "$([ "$(grep -cF "$DOCS" "$S/references/install.md")" -ge 3 ] && echo yes || echo no)"
-check "the safety intent stays: a file, shown, run by the user" yes \
-  "$(grep -q 'Never pipe it' "$S/SKILL.md" && grep -q 'their own terminal' "$S/SKILL.md" \
-     && grep -q 'Never pipe it' "$S/references/install.md" && echo yes || echo no)"
+check "the installer runs in the user's own terminal" yes \
+  "$(grep -q 'their own terminal' "$S/SKILL.md" && grep -q "user's own" "$S/references/install.md" && echo yes || echo no)"
 check "install.md names every installer option the root table had" "" "$(for o in '--version <version>' uninstall 'uninstall --reset' --reset; do
   grep -qF "\`$o\`" "$S/references/install.md" || echo "missing $o"; done)"
 check "AGENTS.md links are absolute" "" \
   "$(grep -rnoE '\]\([^)]*AGENTS\.md[^)]*\)' "$P" | grep -vF "]($AGENTS_URL)" || true)"
-check "SKILL.md links AGENTS.md on GitHub" yes "$(grep -qF "]($AGENTS_URL)" "$S/SKILL.md" && echo yes || echo no)"
 check "relative links resolve inside the plugin" "" "$(python3 -c '
 import pathlib, re, sys
 root = pathlib.Path(sys.argv[1]).resolve()
@@ -140,6 +160,10 @@ check "README gives the install commands" yes "$(grep -qx '/plugin marketplace a
   && grep -qx '/plugin install unsupervised@unsupervised' "$P/README.md" && grep -q '/unsupervised' "$P/README.md" && echo yes || echo no)"
 check "README says what it runs, downloads and sends" yes \
   "$(grep -q '^## What it runs, downloads and sends$' "$P/README.md" && grep -q 'privacy' "$P/README.md" && echo yes || echo no)"
+check "README stands alone: no link to the repository's README" "" \
+  "$(grep -nE 'main README|\]\(https://github\.com/mutagent-io/unsupervised(#[^)]*)?\)' "$P/README.md" || true)"
+check "README points to the install docs and says how to troubleshoot" yes \
+  "$(grep -qF "]($DOCS)" "$P/README.md" && grep -q '^## When something goes wrong$' "$P/README.md" && echo yes || echo no)"
 check "README shows the icon" yes "$(grep -qF '](.claude-plugin/icon.png)' "$P/README.md" && echo yes || echo no)"
 
 # --check compares the committed folder with a fresh build.

@@ -308,7 +308,7 @@ workspace.
 | Push can't link a repository | Its name in `repos`, and the GitHub App's access; push grants no permissions |
 | Board not bound | `architech factory board bind <factory-id> --json`, after checking the GitHub connection and the board's owner and project number |
 | `board bind` fails `BOARD_PROJECT_USER_OWNED` | The Project belongs to a personal account: use a Repo-Issues board, `ref: { owner, repo }` (section 2) |
-| `validate` or `push` refuses `ref: { owner, repo }` (`must be your GitHub Project's number`) | Architech is older than 0.1.68: run `architech update` (with the user's yes), then validate again |
+| `validate` or `push` refuses `ref: { owner, repo }` (`must be your GitHub Project's number`) | Architech is older than 0.1.68: the user runs `architech update`; then validate again |
 | `validate` says `retired:` | The file uses a form the release no longer accepts: run the `architech factory migrate <file> --write` its `fix` names, with the user's yes |
 | A mapped column is missing | Fix its exact spelling, or remove the mapping |
 | A board item is not picked up | Is the Factory enabled? Is the issue on the bound board? Does it have every pickup label, no hold label, and a column other than `triage`? Open runs over `limits.maxActiveRuns` wait in a queue |
