@@ -30,16 +30,19 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push')
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: write
       actions: read   # look up Validate runs for a manual release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # the tag on a manual run; else the commit the passing Validate run checked
           ref: ${{ inputs.tag || github.event.workflow_run.head_sha }}
+          # no token left in .git/config; only the tag push below authenticates
+          persist-credentials: false
 
       - name: Validate passed on this commit (manual run)
         if: github.event_name == 'workflow_dispatch'
@@ -66,12 +69,14 @@ jobs:
         if: steps.plan.outputs.push_tag == 'true'
         env:
           TAG: ${{ steps.plan.outputs.tag }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$TAG" -m "unsupervised $TAG"
-          git push origin "$TAG"
+          # the token lives only in this command's URL, never in .git/config
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$TAG"
 
       - name: Build the skill tarball and notes
         if: steps.plan.outputs.publish == 'true'
