@@ -7,9 +7,12 @@
 # Anthropic's plugin directory checks only the folder named as the plugin path. An
 # unverified organisation may ship there only Markdown, text, JSON, YAML and images, with
 # no scripts and no dotfiles but .claude-plugin/. So the plugin is a generated copy of the
-# root skill: the runner ships as a bash block in references/run-headless.md, the
-# installer commands become a pointer to the install docs, and AGENTS.md is linked on
-# GitHub. The root SKILL.md stays the one source: edit it, then rerun this script.
+# root skill: the runner ships as a bash block in references/run-headless.md. The directory's
+# policy check also refuses a set-up step that fetches unpinned publisher code and any hint
+# to widen a sandbox, so in this copy the user installs and updates Architech themselves
+# from the install docs, the rows for other hosts and the sandbox note are dropped, run
+# folders are named as temporary folders, and the README stands alone.
+# The root SKILL.md stays the one source: edit it, then rerun this script.
 # Every patch replaces text it must find exactly once; a missing anchor stops the build.
 set -euo pipefail
 OUT=""; CHECK=0
@@ -49,6 +52,14 @@ def patch(name, text, old, new, count=1):
         sys.exit(f"build-claude-plugin: {name}: expected {count} of {old[:60]!r}, found {found}")
     return text.replace(old, new)
 
+def drop_line(name, text, prefix):  # remove the one line that starts with prefix
+    lines = text.split("\n")
+    hits = [n for n, line in enumerate(lines) if line.startswith(prefix)]
+    if len(hits) != 1:
+        sys.exit(f"build-claude-plugin: {name}: expected 1 line starting {prefix!r}, found {len(hits)}")
+    del lines[hits[0]]
+    return "\n".join(lines)
+
 def absolute_agents(text):  # AGENTS.md is not copied: link the one on GitHub
     return re.sub(r"\]\((?:\.\./)*AGENTS\.md\)", f"]({REPO}/blob/main/AGENTS.md)", text)
 
@@ -59,17 +70,60 @@ EXTRACT = ("awk '/^```bash$/ {on = 1; next} /^```$/ {on = 0} on' "
 
 # --- SKILL.md --------------------------------------------------------------------
 s = read("SKILL.md")
+s = patch("SKILL.md compatibility", s,
+    "  optional. Checked on macOS with Claude Code and with Codex (whose default\n"
+    "  sandbox asks you to approve tmux and a few other commands). Linux: install\n",
+    "  optional. Checked on macOS with Claude Code. Linux: install\n")
+s = patch("SKILL.md description", s, "Use to install Architech, onboard", "Use to set up Architech, onboard")
+s = drop_line("SKILL.md Codex row", s, "| **Codex** |")
+s = drop_line("SKILL.md other harnesses row", s, "| **Other harnesses** |")
+s = patch("SKILL.md ground rules", s,
+    "1. **Ask before you install or write.** The installer, onboarding's file\n"
+    "   changes and any merge need the user's yes. Say what will happen first.\n"
+    "2. **Show the installer before it runs.** Download it to a file, let the user\n"
+    "   read it, then run it. Never pipe a script you have not shown into a shell.\n"
+    "3. **The first install needs the user's own terminal.** The installer asks for\n"
+    "   an email on a terminal prompt, which no agent's shell can answer. It asks\n"
+    "   only for an email.\n",
+    "1. **Ask before you write.** Onboarding's file changes and any merge need the\n"
+    "   user's yes. Say what will happen first.\n"
+    "2. **The user installs Architech, not you.** You never download or run an\n"
+    f"   installer. Give the user the install page ({DOCS});\n"
+    "   the command is at the top, and they run it in their own terminal.\n"
+    "3. **Updates are the user's too.** You may run `architech update --check`.\n"
+    "   When it reports an update, tell the user; they run `architech update`\n"
+    "   themselves.\n")
+s = patch("SKILL.md already installed", s,
+    "   run `architech update --check` and go to section 4.\n",
+    "   run `architech update --check` (an update is the user's to run: rule 3)\n"
+    "   and go to section 4.\n")
 s = patch("SKILL.md install", s,
     "3. **Ask, then download and show the installer:**\n"
     "   ```bash\n"
     "   curl -fsSL https://api.mutagent.io/architech/install.sh -o architech-install.sh\n"
     "   ```\n"
-    "4. **The user runs it in their own terminal:** `bash architech-install.sh`.\n",
-    "3. **Ask, then download and show the installer:** after a yes, download it\n"
-    f"   to a file the way the install docs show ({DOCS})\n"
-    "   and show it to the user. Never pipe it into a shell.\n"
-    "4. **The user runs it in their own terminal**, with the command on the same\n"
-    "   page.\n")
+    "4. **The user runs it in their own terminal:** `bash architech-install.sh`.\n"
+    "   It asks for an email once, checks the download's checksum and prints where\n"
+    "   it put the `architech` command. It does not edit `PATH` or shell profiles.\n"
+    "   Wait for the user to say it finished.\n",
+    "3. **Not installed: send the user to the install page.** Say that Architech\n"
+    f"   isn't installed and give them {DOCS}:\n"
+    "   the install command is at the top of that page. You don't download or run\n"
+    "   anything, and you don't fetch the page to copy commands from it.\n"
+    "4. **The user runs it in their own terminal.** The installer asks for an\n"
+    "   email once, checks the download's checksum and prints where it put the\n"
+    "   `architech` command. It does not edit `PATH` or shell profiles. Wait for\n"
+    "   the user to say it finished.\n")
+s = patch("SKILL.md run folders", s,
+    "yourself, not even a one-line fix; briefs and run folders live outside the\n"
+    "project. Check, then route; the first match wins:\n",
+    "yourself, not even a one-line fix; briefs and run folders live in a temporary\n"
+    "folder of their own (`mktemp -d`), never in the project. Check, then route;\n"
+    "the first match wins:\n")
+s = patch("SKILL.md shell commands", s,
+    "`architech update --check`, `architech update`.\n",
+    "`architech update --check`, and `architech update`, which the user runs\n"
+    "(rule 3).\n")
 start = "`<skill-dir>` below is the folder that holds this SKILL.md."
 end = "If none of these has it, ask the\nuser where the skill is.\n"
 if s.count(start) != 1 or s.count(end) != 1 or s.index(start) > s.index(end):
@@ -82,8 +136,9 @@ s = s[:s.index(start)] + (
     "\n"
     "The runner ships as text: [references/run-headless.md](references/run-headless.md)\n"
     "holds it as one bash block. Before a headless run, extract that block unchanged\n"
-    "to `run-headless.sh` in the run folder (outside the project) and run it with\n"
-    "`bash` by its absolute path; the commands then work from any directory:\n"
+    "to `run-headless.sh` in the run folder (`/abs/run` below: a temporary folder\n"
+    "of its own, from `mktemp -d`) and run it with `bash` by its absolute path; the\n"
+    "commands then work from any directory:\n"
     "\n"
     "```bash\n"
     "mkdir -p /abs/run\n"
@@ -116,23 +171,65 @@ d = patch("dispatch.md runner location", d,
     "[run-headless.md](run-headless.md) into the run folder before the run\n"
     "(SKILL.md, section 5), never into the project. Run it with `bash` by its\n"
     "absolute path so it works whatever directory your shell is in.\n")
+d = patch("dispatch.md run folder", d,
+    "You write the brief and the run folder outside the project,\n",
+    "You write the brief and the run folder in a temporary folder of their own (`mktemp -d`),\n")
+d = patch("dispatch.md sandbox note", d,
+    "- **Sandboxes:** headless runs need network access and permission to write to\n"
+    "  `~/.architech`. Approve the escalation when asked. For non-interactive runs,\n"
+    "  see your harness's settings in SKILL.md, section 1.\n", "")
 d = patch("dispatch.md runner calls", d, "<skill-dir>/scripts/run-headless.sh",
           "bash /abs/run/run-headless.sh", count=3)
 write("skills/unsupervised/references/dispatch.md", absolute_agents(d))
 
 i = read("references/install.md")
+i = patch("install.md update", i,
+    "- Prints a version: Architech is installed. Run `architech update --check`;\n"
+    "  if it reports `update available`, run `architech update` (with the user's\n"
+    "  yes). Then go to [onboard.md](onboard.md).\n",
+    "- Prints a version: Architech is installed. Run `architech update --check`;\n"
+    "  if it reports `update available`, tell the user: they run\n"
+    "  `architech update` themselves, in their own terminal. Then go to\n"
+    "  [onboard.md](onboard.md).\n")
 i = patch("install.md download", i,
+    "## 3. Ask, then download and show the installer\n"
+    "\n"
+    "Ask first, in plain words:\n"
+    "\n"
+    "> Architech isn't installed. I can download the installer so you can read it,\n"
+    "> then you run it in your own terminal. OK?\n"
+    "\n"
     "After a yes, download it to a file. Never pipe it straight into a shell.\n"
     "\n"
     "```bash\n"
     "curl -fsSL https://api.mutagent.io/architech/install.sh -o architech-install.sh\n"
-    "```\n",
-    "After a yes, download it to a file, the way the install docs show:\n"
-    f"{DOCS}. Never pipe it straight into a shell.\n")
+    "```\n"
+    "\n"
+    "Show the user the top of the script and offer the whole file. Point out what it\n"
+    "does: asks for an email,",
+    "## 3. Send the user to the install page\n"
+    "\n"
+    "You don't download or run an installer, and you don't fetch the page to copy\n"
+    "commands from it. Say it in plain words:\n"
+    "\n"
+    "> Architech isn't installed. The install command is at the top of\n"
+    f"> {DOCS}. Run it in your own terminal\n"
+    "> and tell me when it's done.\n"
+    "\n"
+    "Tell the user what the installer\n"
+    "does: asks for an email,")
 i = patch("install.md run", i,
-    "Hand the user\nthis command, exactly:\n\n```bash\nbash architech-install.sh\n```\n",
-    "Hand the user\nthe command from the install docs that runs the file you downloaded,\n"
-    f"exactly as the page shows it: {DOCS}.\n")
+    "The installer reads the email from the terminal. An agent harness's shell has\n"
+    "no terminal, so the installer stops with \"a terminal is required\" unless an\n"
+    "accepted email is already saved. Hand the user\n"
+    "this command, exactly:\n\n```bash\nbash architech-install.sh\n```\n",
+    "The installer reads the email from the terminal, so it runs in the user's own\n"
+    "terminal, never in an agent harness's shell.\n")
+i = patch("install.md update row", i, "| Update | `architech update` |\n",
+          "| Update (the user runs it) | `architech update` |\n")
+i = patch("install.md checksum", i, "| Download again. Never bypass the check |",
+          "| The user reruns the installer. Never bypass the check |")
+i = patch("install.md sandbox cause", i, "| No network, or a sandbox blocks it |", "| No network |")
 i = patch("install.md tasks", i,
     "| Install a specific release | `bash architech-install.sh --version <version>` |\n", "")
 i = patch("install.md remove", i,
@@ -140,7 +237,7 @@ i = patch("install.md remove", i,
     "| Remove Architech and the saved email | `bash architech-install.sh uninstall --reset` |\n"
     "| Forget the saved email, enter a new one and reinstall (in the user's terminal) | `bash architech-install.sh --reset` |\n",
     "\n"
-    "The installer you downloaded also takes `--version <version>` (a specific\n"
+    "The installer also takes `--version <version>` (a specific\n"
     "release), `uninstall` (remove Architech; keeps the saved email, sessions and\n"
     "runtime caches), `uninstall --reset` (remove Architech and the saved email)\n"
     "and `--reset` (forget the saved email, enter a new one and reinstall). The\n"
@@ -154,8 +251,14 @@ i = patch("install.md terminal", i, "The user runs `bash architech-install.sh` i
           "The user runs the installer in their own terminal")
 write("skills/unsupervised/references/install.md", absolute_agents(i))
 
+f = read("references/factory.md")
+f = patch("factory.md update", f,
+    "run `architech update` (with the user's yes), then validate again",
+    "the user runs `architech update`; then validate again")
+write("skills/unsupervised/references/factory.md", absolute_agents(f))
+
 for name in REFS:
-    if name not in ("dispatch", "install"):
+    if name not in ("dispatch", "install", "factory"):
         write(f"skills/unsupervised/references/{name}.md", absolute_agents(read(f"references/{name}.md")))
 write("skills/unsupervised/assets/brief-template.md", read("assets/brief-template.md"))
 # Workaround for Codex (checked on codex-cli 0.172.0): it scans a skill folder recursively
@@ -193,6 +296,7 @@ write("skills/unsupervised/references/run-headless.md",
 
 # --- manifest, icon, licence, README ----------------------------------------------------
 m = json.loads(read(".claude-plugin/plugin.json"))
+m["description"] = patch("plugin.json description", m["description"], "Install Architech,", "Set up Architech,")
 m.pop("icon", None)
 m.pop("skills", None)  # the default, skills/
 write(".claude-plugin/plugin.json", json.dumps(m, indent=2, ensure_ascii=False) + "\n")
@@ -202,15 +306,15 @@ write("README.md", f"""![Mutagent](.claude-plugin/icon.png)
 
 # unsupervised (Claude plugin)
 
-The `unsupervised` skill as a Claude Code plugin: your agent installs
+The `unsupervised` skill as a Claude Code plugin: your agent operates
 [Architech](https://docs.mutagent.io/architech/overview), Mutagent's software-engineering harness,
-onboards your repository and hands its build work to Architech's Software
-Factory, which turns an idea or a board issue into a reviewed pull request. By
-default you approve every plan and every merge.
+for you. It checks that Architech is installed, onboards your repository and
+hands its build work to Architech's Software Factory, which turns an idea or a
+board issue into a reviewed pull request. By default you approve every plan
+and every merge.
 
-This folder is generated from the skill at the root of
-[mutagent-io/unsupervised]({REPO}) by `.github/scripts/build-claude-plugin.sh`;
-change the root files, not these.
+This folder is generated by `.github/scripts/build-claude-plugin.sh` in the
+`mutagent-io/unsupervised` repository: change the files there, not these.
 
 ## Install
 
@@ -222,25 +326,33 @@ In Claude Code:
 ```
 
 Then run `/unsupervised` (the menu lists it as `/unsupervised:unsupervised`),
-or ask about Architech or the software factory. Other ways to install, for
-Claude Code, Codex and other agents: [the main README]({REPO}#quick-start).
+or ask about Architech or the software factory.
+
+The plugin needs Architech on your machine, and you install it yourself: the
+command is at the top of the [install docs]({DOCS}). More about Architech and
+the Software Factory: https://docs.mutagent.io/architech/overview.
 
 ## What it runs, downloads and sends
 
 The plugin is Markdown instructions. The headless runner ships as a bash
 block in `skills/unsupervised/references/run-headless.md`; your agent extracts
-it unchanged into a run folder and runs it with `bash`. There are no hooks, no
-MCP servers and no telemetry, and the plugin sends nothing anywhere by itself.
-Everything below happens through your agent's shell, and your agent asks you
-first.
+it unchanged into a temporary run folder and runs it with `bash`. There are no
+hooks, no MCP servers and no telemetry, and the plugin downloads nothing and
+sends nothing anywhere by itself. Everything below happens through your
+agent's shell, and your agent asks you first.
 
-- **Downloads the Architech installer** to a file, the way the
-  [install docs]({DOCS}) show, and shows it to you. You run it in your own
+- **Installs nothing.** If Architech is missing, your agent says so and points
+  you to the [install docs]({DOCS}). You run the installer in your own
   terminal. It asks for your email, which Mutagent's download service must
   accept, checks the download's SHA-256 checksum and installs Architech.
+  Updates work the same way: your agent tells you when one is available, and
+  you run `architech update`.
 - **Starts Architech** in your repository, headless through the runner (which
-  writes `out.txt`, `err.txt`, `rc.txt`, `verdict.txt` and `pgid.txt` to a run
-  folder) or in a tmux session on its own private server, never your own tmux.
+  writes `out.txt`, `err.txt`, `rc.txt`, `verdict.txt` and `pgid.txt` to the
+  run folder) or in a tmux session on its own private server, never your own
+  tmux. That server has its own socket, outside your project. Architech is a
+  separate program: it needs network access and keeps its own files, such as
+  your sign-in and sessions, in `~/.architech`.
 - **Architech then works with your repository and your accounts**: the model
   provider you sign in to with `/login`, and GitHub through your `gh` sign-in
   for issues, boards and pull requests. Onboarding writes
@@ -250,6 +362,15 @@ first.
   `factory.yaml` to Mutagent Cloud. Cloud runs then work in Mutagent's
   sandboxes, reach GitHub through the Mutagent GitHub App and use your
   workspace's model provider. Local credentials are not copied.
+
+## When something goes wrong
+
+- Install problems: the [install docs]({DOCS}); your agent also knows the
+  installer's messages (`skills/unsupervised/references/install.md`, section 7).
+- A run that fails or never returns: ask your agent for its verdict and
+  output; the verdicts are explained in
+  `skills/unsupervised/references/dispatch.md`, section 2.
+- `architech doctor --strict` lists what a session needs and what is missing.
 
 ## Privacy and support
 

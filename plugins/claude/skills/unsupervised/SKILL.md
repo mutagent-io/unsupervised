@@ -3,7 +3,7 @@ name: unsupervised
 description: >-
   Architech, Mutagent's software-engineering harness, and its Software
   Factory: agents that turn an idea or a board issue into a reviewed pull
-  request. Use to install Architech, onboard a repository, run the factory
+  request. Use to set up Architech, onboard a repository, run the factory
   locally or on Mutagent Cloud, pick a lifecycle command (/spec, /publish,
   /dispatch, /execute, /review, /ship, /monitor) or hand Architech a task;
   by default the user approves plan and merge. Works from any agent
@@ -19,8 +19,7 @@ description: >-
 license: MIT
 compatibility: >-
   Any agent harness that can read files and run shell commands; tmux is
-  optional. Checked on macOS with Claude Code and with Codex (whose default
-  sandbox asks you to approve tmux and a few other commands). Linux: install
+  optional. Checked on macOS with Claude Code. Linux: install
   checked on Ubuntu 24.04 arm64, no model run yet; Linux x64 and other
   harnesses expected to work, not yet tested. Needs bash, curl, a SHA-256
   tool, git and network access, and the user's own terminal once for the
@@ -87,18 +86,17 @@ What is known per host:
 | Host | Notes |
 |---|---|
 | **Claude Code** | Loads this skill natively (plugin, or a folder in `~/.claude/skills`). A shell call stops after 2 minutes by default, 10 at most; it can run a command in the background and come back to it. |
-| **Codex** | Loads this skill from `~/.agents/skills` or a repository's `.agents/skills`. Headless runs need network access and permission to write to `~/.architech`. For `codex exec`, use `-s workspace-write -c sandbox_workspace_write.network_access=true -c "sandbox_workspace_write.writable_roots=[\"$HOME/.architech\"]"`. Interactively, approve the escalation when asked. `tmux -L unsupervised`, `architech update --check` and `pgrep` may also ask for approval. Codex offers to stop asking for `tmux -L unsupervised` commands, but that saves a lasting rule: choose it only if you want it permanently. |
-| **Other harnesses** | Point it at [AGENTS.md](https://github.com/mutagent-io/unsupervised/blob/main/AGENTS.md) or this file. Before the first run, find out from its docs or a quick test: does a shell call have a time limit, does a process started with `nohup ... &` survive the call, is tmux installed, and can it ask you a question mid-task? Section 5 picks the mode from the answers. |
 
 ## 2. Ground rules (every phase)
 
-1. **Ask before you install or write.** The installer, onboarding's file
-   changes and any merge need the user's yes. Say what will happen first.
-2. **Show the installer before it runs.** Download it to a file, let the user
-   read it, then run it. Never pipe a script you have not shown into a shell.
-3. **The first install needs the user's own terminal.** The installer asks for
-   an email on a terminal prompt, which no agent's shell can answer. It asks
-   only for an email.
+1. **Ask before you write.** Onboarding's file changes and any merge need the
+   user's yes. Say what will happen first.
+2. **The user installs Architech, not you.** You never download or run an
+   installer. Give the user the install page (https://docs.mutagent.io/architech/install);
+   the command is at the top, and they run it in their own terminal.
+3. **Updates are the user's too.** You may run `architech update --check`.
+   When it reports an update, tell the user; they run `architech update`
+   themselves.
 4. **No secrets on a command line.** Model sign-in happens inside a session
    with `/login`, by the user. Never ask for a key in chat or a command.
 5. **The live session owns the command list.** For anything not named in
@@ -118,18 +116,19 @@ What is known per host:
 ## 3. Start: install Architech
 
 1. **Already there?** `architech --version`. A version means it is installed:
-   run `architech update --check` and go to section 4.
+   run `architech update --check` (an update is the user's to run: rule 3)
+   and go to section 4.
 2. **Check the machine:** macOS or Linux, `bash`, `curl`, `git`, and
    `shasum` or `sha256sum`. Windows is not supported; WSL (Linux) may work
    but is untested.
-3. **Ask, then download and show the installer:** after a yes, download it
-   to a file the way the install docs show (https://docs.mutagent.io/architech/install)
-   and show it to the user. Never pipe it into a shell.
-4. **The user runs it in their own terminal**, with the command on the same
-   page.
-   It asks for an email once, checks the download's checksum and prints where
-   it put the `architech` command. It does not edit `PATH` or shell profiles.
-   Wait for the user to say it finished.
+3. **Not installed: send the user to the install page.** Say that Architech
+   isn't installed and give them https://docs.mutagent.io/architech/install:
+   the install command is at the top of that page. You don't download or run
+   anything, and you don't fetch the page to copy commands from it.
+4. **The user runs it in their own terminal.** The installer asks for an
+   email once, checks the download's checksum and prints where it put the
+   `architech` command. It does not edit `PATH` or shell profiles. Wait for
+   the user to say it finished.
 5. **Verify:** `architech --version`, then `architech doctor --strict`. Quote
    both outputs.
 
@@ -172,8 +171,9 @@ Architech works locally without one.
 Architech, the user chose to have a request to build, add, fix or change code
 go to Architech. Your part is the brief, the relayed questions, following
 the run and the report. You never edit, create or delete the project's files
-yourself, not even a one-line fix; briefs and run folders live outside the
-project. Check, then route; the first match wins:
+yourself, not even a one-line fix; briefs and run folders live in a temporary
+folder of their own (`mktemp -d`), never in the project. Check, then route;
+the first match wins:
 
 1. **Not set up, and the user didn't ask for Architech** (`git ls-files
    '*factory.yaml'` prints nothing and there is no `.architech` folder): the
@@ -220,8 +220,9 @@ showed the skill's folder when it loaded it, that is `<skill-dir>`; else it is
 
 The runner ships as text: [references/run-headless.md](references/run-headless.md)
 holds it as one bash block. Before a headless run, extract that block unchanged
-to `run-headless.sh` in the run folder (outside the project) and run it with
-`bash` by its absolute path; the commands then work from any directory:
+to `run-headless.sh` in the run folder (`/abs/run` below: a temporary folder
+of its own, from `mktemp -d`) and run it with `bash` by its absolute path; the
+commands then work from any directory:
 
 ```bash
 mkdir -p /abs/run
@@ -324,7 +325,8 @@ read-only), `/mcp` (manage your MCP servers), `/workflows` (list saved
 multi-agent scripts; it doesn't run them).
 
 **Shell:** `architech --version`, `architech doctor --strict`,
-`architech update --check`, `architech update`.
+`architech update --check`, and `architech update`, which the user runs
+(rule 3).
 
 Pick a route: a small change with no board -> Fast Mode. A feature that
 crosses files or repositories, or a team that tracks work in GitHub ->

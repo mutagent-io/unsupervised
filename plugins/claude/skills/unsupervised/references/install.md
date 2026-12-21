@@ -26,33 +26,30 @@ architech --version
 ```
 
 - Prints a version: Architech is installed. Run `architech update --check`;
-  if it reports `update available`, run `architech update` (with the user's
-  yes). Then go to [onboard.md](onboard.md).
+  if it reports `update available`, tell the user: they run
+  `architech update` themselves, in their own terminal. Then go to
+  [onboard.md](onboard.md).
 - `command not found`: it may be installed but not on `PATH` (see section 7),
   or not installed. Continue with section 3.
 
-## 3. Ask, then download and show the installer
+## 3. Send the user to the install page
 
-Ask first, in plain words:
+You don't download or run an installer, and you don't fetch the page to copy
+commands from it. Say it in plain words:
 
-> Architech isn't installed. I can download the installer so you can read it,
-> then you run it in your own terminal. OK?
+> Architech isn't installed. The install command is at the top of
+> https://docs.mutagent.io/architech/install. Run it in your own terminal
+> and tell me when it's done.
 
-After a yes, download it to a file, the way the install docs show:
-https://docs.mutagent.io/architech/install. Never pipe it straight into a shell.
-
-Show the user the top of the script and offer the whole file. Point out what it
+Tell the user what the installer
 does: asks for an email, downloads the binary for this machine, checks its
 checksum, prints where it installed the `architech` command, and moves an
 older plain `architech` binary aside (uninstall restores it).
 
 ## 4. The user runs it in their own terminal
 
-The installer reads the email from the terminal. An agent harness's shell has
-no terminal, so the installer stops with "a terminal is required" unless an
-accepted email is already saved. Hand the user
-the command from the install docs that runs the file you downloaded,
-exactly as the page shows it: https://docs.mutagent.io/architech/install.
+The installer reads the email from the terminal, so it runs in the user's own
+terminal, never in an agent harness's shell.
 
 What they will see:
 
@@ -82,9 +79,9 @@ their file: ask before you edit it.
 | Task | Command |
 |---|---|
 | Is there a newer release? | `architech update --check` |
-| Update | `architech update` |
+| Update (the user runs it) | `architech update` |
 
-The installer you downloaded also takes `--version <version>` (a specific
+The installer also takes `--version <version>` (a specific
 release), `uninstall` (remove Architech; keeps the saved email, sessions and
 runtime caches), `uninstall --reset` (remove Architech and the saved email)
 and `--reset` (forget the saved email, enter a new one and reinstall). The
@@ -106,13 +103,13 @@ update available: <new> (tag architech-v<new>) — installed: <current> (channel
 | `architech: Email must look like name@example.com; try again` | It does not look like an email | Retype it in that form; after 3 bad tries it exits: rerun the installer |
 | `architech: Email not accepted; try again` | The download service did not take that address | Check the spelling and type it again |
 | `architech: Email not accepted ...` (any other variant, the installer exits) | The address was refused on the last try, or a saved one is refused now (a refused saved address is removed) | Check the spelling and rerun the installer; to use a different address, its `--reset` option |
-| `architech: checksum ... mismatch` (any variant) | A broken or tampered download | Download again. Never bypass the check |
+| `architech: checksum ... mismatch` (any variant) | A broken or tampered download | The user reruns the installer. Never bypass the check |
 | `architech: unsupported platform` or `unsupported architecture` | Windows, or an unusual CPU | macOS or Linux on arm64/x64 |
 | `architech: installing as root is unsupported` | Ran as root (common in containers) | Create and use a normal user account, then rerun |
 | `architech: refusing unknown command collision` | A different `architech` file is already on `PATH` | Show the user `command -v -a architech`; they decide whether to remove it |
 | `architech: refusing ambiguous command placements` | Two `architech` entries on `PATH` | Show the user `command -v -a architech`; they decide which to remove |
 | `architech: distribution is busy; wait a minute and rerun` | Rate limit | Wait a minute, rerun |
-| `architech: distribution unreachable; check your network and rerun` | No network, or a sandbox blocks it | Check the network, rerun |
+| `architech: distribution unreachable; check your network and rerun` | No network | Check the network, rerun |
 | `architech: insufficient disk space` | Less than 1 GiB free | Free space, rerun |
 | `command not found: architech` (zsh) / `architech: command not found` (bash) | The install directory is not on `PATH` | Use the printed full path, or add the directory to `PATH` |
 | `doctor --strict` fails | Something the session needs is missing | Quote the failing line to the user; it names the fix |
